@@ -629,8 +629,7 @@ const sanchitProfileData = {
   education: {
     degree: "Bachelor of Technology (B.Tech) in Computer Science Engineering",
     college: "Indo Global College of Engineering",
-    graduated: "July 2025",
-    cgpa: "7.0 / 10.0"
+    graduated: "July 2025"
   },
   strengths: ["Creative Problem Solving", "Visual Storytelling", "Attention to Detail", "Client Collaboration", "Adaptability"],
   languages: ["English (Professional Working)", "Hindi (Native Speaker)"]
@@ -742,7 +741,6 @@ function openSanchitModal() {
             </h6>
             <span>${data.education.college} • Graduated: ${data.education.graduated}</span>
           </div>
-          <span class="modal-edu-badge">CGPA: ${data.education.cgpa}</span>
         </div>
       </div>
 
