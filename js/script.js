@@ -1,47 +1,22 @@
 /* ==========================================================================
-   LENIS BUTTERY SMOOTH SCROLL ENGINE
+   NATIVE SCROLLING
+   Native browser scrolling (no scroll-hijacking library): the 3D background
+   eases toward the scroll position instead, which keeps scrolling light.
    ========================================================================== */
 const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && window.innerWidth <= 1024);
 
-if (window.Lenis) {
-  // On mobile/touch devices, native hardware-accelerated momentum scrolling is smoother and battery-efficient
-  if (!isTouchDevice) {
-    window._lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1.1,
-      syncTouch: false
-    });
-
-    function raf(time) {
-      window._lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    requestAnimationFrame(raf);
-  }
-
-  // Smooth scroll for internal anchor links using Lenis or native smooth scroll
-  document.addEventListener('click', (e) => {
-    const anchor = e.target.closest('a[href^="#"]');
-    if (anchor) {
-      const href = anchor.getAttribute('href');
-      if (href && href !== '#' && href.startsWith('#')) {
-        const target = document.querySelector(href);
-        if (target) {
-          e.preventDefault();
-          if (window._lenis) {
-            window._lenis.scrollTo(target, { offset: -80, duration: 1.2 });
-          } else {
-            target.scrollIntoView({ behavior: 'smooth' });
-          }
-        }
-      }
-    }
-  });
-}
+// Smooth scroll for internal anchor links, offset for the fixed header
+document.addEventListener('click', (e) => {
+  const anchor = e.target.closest('a[href^="#"]');
+  if (!anchor) return;
+  const href = anchor.getAttribute('href');
+  if (!href || href === '#') return;
+  const target = document.querySelector(href);
+  if (!target) return;
+  e.preventDefault();
+  const top = target.getBoundingClientRect().top + window.scrollY - 80;
+  window.scrollTo({ top, behavior: 'smooth' });
+});
 
 /* ==========================================================================
    MAGNETIC BUTTONS PHYSICS (DESKTOP ONLY)
@@ -478,6 +453,70 @@ document.querySelectorAll('.reveal, .section-heading, .portfolio-card, .service-
   el.style.transform = 'none';
 });
 
+/* ==========================================================================
+   ACTIVE SECTION IN NAV (highlights the menu link for the section on screen)
+   ========================================================================== */
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  const links = [...document.querySelectorAll('.nav-links a[href^="#"]:not(.btn-nav-primary)')];
+  const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+  // Sections without their own menu link light up the closest related one
+  const alias = { founder: 'about', technologies: 'portfolio', faq: 'process' };
+  const setActive = (id) => {
+    const link = byId.get(alias[id] || id);
+    links.forEach((a) => a.classList.toggle('active', a === link));
+  };
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => { if (entry.isIntersecting) setActive(entry.target.id); });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('main section[id]').forEach((sec) => spy.observe(sec));
+})();
+
+/* ==========================================================================
+   LIGHTWEIGHT SCROLL REVEALS (opacity + translate only, cleaned up after)
+   ========================================================================== */
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+
+  const selectors = [
+    '.section-heading', '.about-main-card', '.values-card', '.founder-visual',
+    '.founder-content', '.service-card', '.portfolio-card', '.process-card',
+    '.stat-card', '.team-card', '.testimonial-showcase', '.faq-item',
+    '.contact-info-col', '.contact-form'
+  ].join(',');
+
+  const targets = [...document.querySelectorAll(selectors)].filter((el) => {
+    if (el.closest('.hero')) return false;
+    // Skip anything already on screen at load so nothing blinks
+    return el.getBoundingClientRect().top > window.innerHeight * 0.92;
+  });
+
+  targets.forEach((el) => {
+    // Stagger siblings of the same kind (cards in a grid), capped
+    const siblings = [...el.parentElement.children].filter((c) => targets.includes(c));
+    const idx = Math.min(siblings.indexOf(el), 5);
+    el.style.setProperty('--nv-delay', `${Math.max(idx, 0) * 90}ms`);
+    el.classList.add('nv-reveal');
+  });
+
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      revealObserver.unobserve(el);
+      el.classList.add('nv-in');
+      // Hand control back to the element's own hover styles once done
+      setTimeout(() => {
+        el.classList.remove('nv-reveal', 'nv-in');
+        el.style.removeProperty('--nv-delay');
+      }, 1400);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+
+  targets.forEach((el) => revealObserver.observe(el));
+})();
+
 if (contactForm) {
   contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -758,7 +797,6 @@ function openSanchitModal() {
     teamModal.classList.add('active');
     teamModal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    if (window._lenis) window._lenis.stop();
   }
 }
 
@@ -767,7 +805,6 @@ function closeTeamModal() {
     teamModal.classList.remove('active');
     teamModal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
-    if (window._lenis) window._lenis.start();
   }
 }
 
@@ -929,7 +966,6 @@ function openMeetModal() {
     teamModal.classList.add('active');
     teamModal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    if (window._lenis) window._lenis.stop();
   }
 }
 
@@ -1023,29 +1059,76 @@ if (cursorDot && cursorRing) {
 
 
 /* ==========================================================================
-   3D CARD HOVER PERSPECTIVE TILT (DESKTOP ONLY)
+   MOUSE-REACTIVE CARDS (DESKTOP ONLY)
+   Feeds the cursor position to CSS: a light follows the cursor, the border
+   lights up under it, and work cards tilt slightly. One listener, one write
+   per frame.
    ========================================================================== */
-if (!isTouchDevice) {
-  const tiltCards = document.querySelectorAll('.portfolio-card, .service-card, .process-card-front, .stat-card');
-  tiltCards.forEach((card) => {
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
+if (!isTouchDevice && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.documentElement.classList.add('nv-spot-on');
+  const SPOT_CARDS = '.service-card, .portfolio-card, .team-card, .process-card';
+  let spotEvent = null;
+  let spotFrame = 0;
 
-      const rotateX = ((y - centerY) / centerY) * -6.5;
-      const rotateY = ((x - centerX) / centerX) * 6.5;
+  const updateSpot = () => {
+    spotFrame = 0;
+    const card = spotEvent.target.closest && spotEvent.target.closest(SPOT_CARDS);
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const x = (spotEvent.clientX - rect.left) / rect.width;
+    const y = (spotEvent.clientY - rect.top) / rect.height;
+    card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+    card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    if (card.classList.contains('portfolio-card')) {
+      card.style.setProperty('--ry', `${((x - 0.5) * 7).toFixed(2)}deg`);
+      card.style.setProperty('--rx', `${((0.5 - y) * 7).toFixed(2)}deg`);
+    }
+  };
 
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = '';
-    });
-  });
+  document.addEventListener('pointermove', (e) => {
+    spotEvent = e;
+    if (!spotFrame) spotFrame = requestAnimationFrame(updateSpot);
+  }, { passive: true });
 }
+
+/* ==========================================================================
+   PROCESS TIMELINE
+   Steps light up in order as they scroll into view; the rail fills towards
+   the next lit step. Scrolling back up turns them off again.
+   ========================================================================== */
+(() => {
+  const steps = [...document.querySelectorAll('.process-grid .process-card')];
+  if (!steps.length) return;
+
+  // Within a row, later columns light a little later so the rail reads left to right
+  const setRowDelays = () => {
+    let rowTop = null;
+    let col = 0;
+    steps.forEach((step) => {
+      const top = step.offsetTop;
+      col = top === rowTop ? col + 1 : 0;
+      rowTop = top;
+      step.style.setProperty('--d', `${col * 0.35}s`);
+    });
+  };
+
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const line = window.innerHeight * 0.78;
+    const lit = steps.map((step) => step.getBoundingClientRect().top < line);
+    steps.forEach((step, i) => {
+      step.classList.toggle('is-lit', lit[i]);
+      step.classList.toggle('rail-on', lit[i] && !!lit[i + 1]);
+    });
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+
+  setRowDelays();
+  update();
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', () => { setRowDelays(); schedule(); });
+})();
 
 /* ==========================================================================
    PORTFOLIO CASE STUDY POP-UP MODAL LOGIC
@@ -1266,7 +1349,6 @@ function openCaseStudy(title) {
     caseModal.classList.add('active');
     caseModal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    if (window._lenis) window._lenis.stop();
   }
 }
 
@@ -1275,7 +1357,6 @@ function closeCaseModal() {
     caseModal.classList.remove('active');
     caseModal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
-    if (window._lenis) window._lenis.start();
   }
 }
 
@@ -1464,14 +1545,15 @@ if (bg3dCanvas && window.THREE) {
     powerPreference: isMobile3D ? 'low-power' : 'high-performance'
   });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(isMobile3D ? 1 : Math.min(window.devicePixelRatio, 1.75));
+  // 1.25 cap: visually near-identical behind blur/glow, far fewer pixels to shade
+  renderer.setPixelRatio(isMobile3D ? 1 : Math.min(window.devicePixelRatio, 1.25));
 
   // ── STUDIO LIGHTING FOR REFLECTIVE CHROME & DIAMOND CRYSTAL ──
   // Low ambient keeps metallic chrome deep, contrasty, and mirror-reflective
-  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
 
   // Pure White Key Light for gleaming reflections on chrome rods and crystal facets
-  const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.4);
+  const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.7);
   dirLight1.position.set(28, 35, 24);
   scene.add(dirLight1);
 
@@ -1486,7 +1568,7 @@ if (bg3dCanvas && window.THREE) {
   scene.add(dirLight3);
 
   // Interactive Cursor Light (specular diamond gleam glides over facets)
-  const mouseCrystalLight = new THREE.PointLight(0xffffff, 2.5, 50);
+  const mouseCrystalLight = new THREE.PointLight(0xdbeafe, 1.2, 50);
   mouseCrystalLight.position.set(16.5, 3.5, 16);
   scene.add(mouseCrystalLight);
 
@@ -1596,14 +1678,6 @@ if (bg3dCanvas && window.THREE) {
     side: THREE.DoubleSide
   });
 
-  // Delicate razor-thin silver facet outline wireframe
-  const matCrystalWire = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    wireframe: true,
-    transparent: true,
-    opacity: 0.22
-  });
-
   // ── UNIFIED 3D HERO CLUSTER (Positioned safely on the right side of the screen) ──
   const heroCluster = new THREE.Group();
   scene.add(heroCluster);
@@ -1614,9 +1688,9 @@ if (bg3dCanvas && window.THREE) {
   function updateHero3DPlacement() {
     const w = window.innerWidth;
     if (w < 768) {
-      heroCluster.scale.setScalar(0.55);
-      baseClusterX = 2.0;
-      baseClusterY = -8.5;
+      heroCluster.scale.setScalar(0.5);
+      baseClusterX = 4.5;
+      baseClusterY = -15.5;
       heroCluster.position.set(baseClusterX, baseClusterY, -8.0);
     } else if (w < 1180) {
       heroCluster.scale.setScalar(0.78);
@@ -1640,20 +1714,6 @@ if (bg3dCanvas && window.THREE) {
   const ambientGroup = new THREE.Group();
   scene.add(ambientGroup);
 
-  // Helper to create glowing glass sculpture with silver contour
-  function createGlassMeshWithGlow(geometry, glassShaderMat = matCrystalGlass, wireMat = matCrystalWire) {
-    const group = new THREE.Group();
-    const bodyMesh = new THREE.Mesh(geometry, glassShaderMat);
-    group.add(bodyMesh);
-
-    if (wireMat) {
-      const wireMesh = new THREE.Mesh(geometry.clone(), wireMat);
-      wireMesh.scale.setScalar(1.003);
-      group.add(wireMesh);
-    }
-    return group;
-  }
-
   // ══════════════════════════════════════════════════════════════
   // HERO CENTERPIECE: FACETED REFRACTIVE DIAMOND POLYHEDRON (Top Right)
   // ══════════════════════════════════════════════════════════════
@@ -1675,10 +1735,10 @@ if (bg3dCanvas && window.THREE) {
   const innerDiamondGeo = new THREE.IcosahedronGeometry(2.4, 0);
   const innerDiamondMat = new THREE.MeshStandardMaterial({
     color: 0x1e293b,
-    metalness: 0.92,
-    roughness: 0.15,
+    metalness: 0.75,
+    roughness: 0.35,
     envMap: studioEnvMap,
-    envMapIntensity: 2.0,
+    envMapIntensity: 1.0,
     transparent: true,
     opacity: 0.60
   });
@@ -1701,10 +1761,10 @@ if (bg3dCanvas && window.THREE) {
   // ══════════════════════════════════════════════════════════════
   const matChrome = new THREE.MeshStandardMaterial({
     color: 0x111726,
-    metalness: 0.98,
-    roughness: 0.10,
+    metalness: 0.85,
+    roughness: 0.45,
     envMap: studioEnvMap,
-    envMapIntensity: 2.8
+    envMapIntensity: 1.0
   });
 
   function createChromeCubeFrame(size = 3.0, thickness = 0.09) {
@@ -1790,8 +1850,8 @@ if (bg3dCanvas && window.THREE) {
   const frostedCubeMat = new THREE.MeshPhongMaterial({
     color: 0xf1f5f9,
     emissive: 0x0f172a,
-    specular: 0xffffff,
-    shininess: 160,
+    specular: 0x334155,
+    shininess: 30,
     transparent: true,
     opacity: 0.68
   });
@@ -1810,12 +1870,15 @@ if (bg3dCanvas && window.THREE) {
   // ══════════════════════════════════════════════════════════════
   // FLOATING GLASS VOXELS / MICRO-CUBES (Isometric Diagonals)
   // ══════════════════════════════════════════════════════════════
+  // Colour is driven by the scroll story (white → brand blue) in the render loop
   const voxelMat = new THREE.MeshPhongMaterial({
-    color: 0xf8fafc,
-    specular: 0xffffff,
-    shininess: 140,
+    color: 0xf1f5f9,
+    emissive: 0x0f172a,
+    emissiveIntensity: 0.3,
+    specular: 0x334155,
+    shininess: 30,
     transparent: true,
-    opacity: 0.50
+    opacity: 0.55
   });
 
   const floatingVoxels = [];
@@ -1928,8 +1991,8 @@ if (bg3dCanvas && window.THREE) {
       map: tex,
       transparent: true,
       opacity: 0.88,
-      specular: 0xffffff,
-      shininess: 150,
+      specular: 0x334155,
+      shininess: 30,
       side: THREE.DoubleSide
     });
     const boxGeo = new THREE.BoxGeometry(cfg.size, cfg.size, cfg.size);
@@ -1957,79 +2020,6 @@ if (bg3dCanvas && window.THREE) {
 
     heroCluster.add(boxGroup);
     heroCodeBoxes.push(boxGroup);
-  });
-
-  // ══════════════════════════════════════════════════════════════
-  // SECTION OBJECTS — Spread across page height for smooth scrolling
-  // ══════════════════════════════════════════════════════════════
-  const sectionObjects = [];
-  const sectionConfigs = [
-    { geo: new THREE.IcosahedronGeometry(3.8, 1),    mat: matCrystalGlass, wire: matCrystalWire, pos: [-17, -28, -4] },
-    { geo: new THREE.OctahedronGeometry(4.2, 0),     mat: matCrystalGlass, wire: matCrystalWire, pos: [17, -55, -2] },
-    { geo: new THREE.TorusGeometry(4.8, 1.1, 16, 50),mat: matCrystalGlass, wire: matCrystalWire, pos: [-15, -90, -4] },
-    { geo: new THREE.DodecahedronGeometry(4.0, 0),   mat: matCrystalGlass, wire: matCrystalWire, pos: [16, -125, -3] },
-    { geo: new THREE.OctahedronGeometry(4.5, 1),     mat: matCrystalGlass, wire: matCrystalWire, pos: [-16, -155, -3] },
-    { geo: new THREE.TorusKnotGeometry(3.5, 0.85, 80, 16), mat: matCrystalGlass, wire: matCrystalWire, pos: [15, -190, -2] },
-    { geo: new THREE.IcosahedronGeometry(4.2, 2),    mat: matCrystalGlass, wire: matCrystalWire, pos: [-16, -220, -4] },
-    { geo: new THREE.DodecahedronGeometry(4.8, 0),   mat: matCrystalGlass, wire: matCrystalWire, pos: [16, -255, -3] }
-  ];
-
-  sectionConfigs.forEach(cfg => {
-    const meshGroup = createGlassMeshWithGlow(cfg.geo, cfg.mat, cfg.wire);
-    meshGroup.position.set(...cfg.pos);
-    ambientGroup.add(meshGroup);
-    sectionObjects.push(meshGroup);
-  });
-
-  // ══════════════════════════════════════════════════════════════
-  // AMBIENT GLASS CODE CUBES — Subtle, gentle background accents
-  // ══════════════════════════════════════════════════════════════
-  function createCodeCubeTexture(symbol, bgColor, textColor) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 128;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, 128, 128);
-    ctx.strokeStyle = textColor;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(4, 4, 120, 120);
-    ctx.fillStyle = textColor;
-    ctx.font = 'bold 44px monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(symbol, 64, 64);
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.minFilter = THREE.LinearFilter;
-    return tex;
-  }
-
-  const cubeSymbols = [
-    // Scroll depth cubes (About, Services, Process, Contact)
-    { sym: '{ }', pos: [-12, -40, -4], size: 1.5, rot: [0.4, 0.5, 0.2] },
-    { sym: '</>', pos: [14, -70, -3],  size: 1.4, rot: [0.2, 0.7, 0.5] },
-    { sym: '[ ]', pos: [-8, -100, -5], size: 1.3, rot: [0.6, 0.3, 0.8] },
-    { sym: '=>',  pos: [18, -130, -4], size: 1.2, rot: [0.1, 0.9, 0.4] },
-    { sym: '{...}', pos: [-14, -160, -6],size: 1.5, rot: [0.7, 0.2, 0.6] }
-  ];
-
-  const codeCubes = [];
-  cubeSymbols.forEach(cfg => {
-    const tex = createCodeCubeTexture(cfg.sym, 'rgba(124, 58, 237, 0.22)', 'rgba(192, 132, 252, 0.85)');
-    const mat = new THREE.MeshPhongMaterial({
-      map: tex,
-      transparent: true,
-      opacity: 0.50,
-      specular: 0x38bdf8,
-      shininess: 140,
-      side: THREE.DoubleSide
-    });
-    const cube = new THREE.Mesh(new THREE.BoxGeometry(cfg.size, cfg.size, cfg.size), mat);
-    cube.position.set(...cfg.pos);
-    cube.rotation.set(...cfg.rot);
-    cube.userData = { baseY: cfg.pos[1], speed: 0.2 + Math.random() * 0.4, rotSpeed: 0.001 + Math.random() * 0.003 };
-    ambientGroup.add(cube);
-    codeCubes.push(cube);
   });
 
   // ══════════════════════════════════════════════════════════════
@@ -2106,128 +2096,483 @@ if (bg3dCanvas && window.THREE) {
   }, { passive: true });
 
   // ══════════════════════════════════════════════════════════════
-  // RENDER LOOP (Silky Smooth Parallax & Gentle Breathing Animation)
+  // SCROLL JOURNEY
+  // The hero cluster travels with the page instead of sitting in one spot:
+  //   hero cluster → network (services) → ring (work) → pipeline (process)
+  //   → back together as the hero cluster (contact).
+  // Keyframes are anchored to real section positions; the scene eases toward
+  // the scroll position so it glides instead of jumping.
   // ══════════════════════════════════════════════════════════════
-  let heroScrollY = 0;
+  // ══════════════════════════════════════════════════════════════
+  // STORY BOXES
+  // Labelled boxes are dice: one face per chapter of the page. As you scroll
+  // into a chapter, each box turns to show that chapter's face.
+  //   hero → services → work → tools → process → contact
+  // Labels come straight from the page content.
+  // ══════════════════════════════════════════════════════════════
+  const CHAPTER_LABELS = {
+    hero:     ['</>', '{ }', '=>', 'API', 'TS', 'git', '[ ]', 'npm', '<div>', 'SQL', 'CSS', 'JS', 'fn()', 'JSON'],
+    services: ['Websites', 'Web Apps', 'E-com', 'UI/UX', 'Landing', 'WordPress', 'Redesign', 'APIs', 'Support', 'Speed', 'Security', 'SEO', 'Checkout', 'CMS'],
+    work:     ['React', 'Vite', 'Tailwind', 'SPA', 'HTML5', 'CSS', 'Grid', 'Booking UI', 'Pine Script', 'TradingView', 'Figma', 'Photoshop', '3D Ads', 'Brand ID'],
+    tools:    ['React.js', 'Next.js', 'Node.js', 'Express', 'PHP', 'Laravel', 'MongoDB', 'MySQL', 'TypeScript', 'WordPress', 'GSAP', 'Git', 'GitHub', 'Figma'],
+    process:  ['01|Discover', '02|Architect', '03|Design', '04|Build', '05|Test', '06|Deploy', '01|Discover', '02|Architect', '03|Design', '04|Build', '05|Test', '06|Deploy', '04|Build', '06|Deploy'],
+    contact:  ["Let's Talk", 'Start', '24h Reply', 'Email', 'WhatsApp', 'Launch', 'Hello', 'Build', 'Ship', 'Grow', 'Scale', 'Together', 'Ideas', 'Go Live']
+  };
+  const CHAPTERS = ['hero', 'services', 'work', 'tools', 'process', 'contact'];
+  // Face index in BoxGeometry order [+x, -x, +y, -y, +z, -z] for each chapter
+  const CHAPTER_FACE = { hero: 4, services: 0, work: 5, tools: 1, process: 2, contact: 3 };
+  // Rotation that turns each face toward the camera (+z), text upright
+  const FACE_QUATS = [
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -Math.PI / 2, 0)), // +x
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0)),  // -x
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)),  // +y
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), // -y
+    new THREE.Quaternion(),                                                    // +z
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0))       // -z
+  ];
+  const BRAND_COLORS = {
+    'React': '#61dafb', 'React.js': '#61dafb', 'Next.js': '#f8fafc', 'Node.js': '#8cc84b', 'Express': '#cbd5e1',
+    'PHP': '#a5b4fc', 'Laravel': '#ff5a4f', 'MongoDB': '#4ade80', 'MySQL': '#5b9bd5', 'TypeScript': '#60a5fa',
+    'WordPress': '#3fa9d6', 'GSAP': '#88ce02', 'Git': '#f05032', 'GitHub': '#e2e8f0', 'Figma': '#a78bfa',
+    'Vite': '#bd34fe', 'Tailwind': '#38bdf8', 'HTML5': '#f06529', 'CSS': '#38bdf8', 'Photoshop': '#31a8ff'
+  };
+  const PALETTE = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#60a5fa', '#f472b6', '#f87171'];
 
-  function render3dScene() {
+  function makeFaceTexture(label, color) {
+    const size = 160;
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = 'rgba(8, 14, 28, 0.9)';
+    ctx.fillRect(0, 0, size, size);
+    const glow = ctx.createRadialGradient(size / 2, size / 2, 8, size / 2, size / 2, size * 0.6);
+    glow.addColorStop(0, color + '55');
+    glow.addColorStop(1, 'transparent');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(6, 6, size - 12, size - 12);
+
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const [main, sub] = label.includes('|') ? label.split('|') : [label, null];
+    const fit = (text, maxPx, weight) => {
+      let px = maxPx;
+      do { ctx.font = `${weight} ${px}px Inter, "Segoe UI", sans-serif`; px -= 2; }
+      while (ctx.measureText(text).width > size - 30 && px > 12);
+    };
+    if (sub) {
+      fit(main, 56, 800);
+      ctx.fillText(main, size / 2, size * 0.4);
+      fit(sub.toUpperCase(), 22, 700);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(sub.toUpperCase(), size / 2, size * 0.72);
+    } else {
+      fit(main, main.length <= 3 ? 54 : 40, 800);
+      ctx.fillText(main, size / 2, size / 2);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    return tex;
+  }
+
+  function makeDiceMaterials(boxIndex) {
+    const mats = new Array(6);
+    CHAPTERS.forEach((chapter) => {
+      const label = CHAPTER_LABELS[chapter][boxIndex];
+      const key = label.includes('|') ? null : label;
+      const color = (key && BRAND_COLORS[key]) || PALETTE[(boxIndex + CHAPTERS.indexOf(chapter)) % PALETTE.length];
+      mats[CHAPTER_FACE[chapter]] = new THREE.MeshPhongMaterial({
+        map: makeFaceTexture(label, color),
+        transparent: true,
+        opacity: 0.92,
+        specular: 0x334155,
+        shininess: 30
+      });
+    });
+    return mats;
+  }
+
+  // The 6 hero code boxes become dice too (their hero face keeps the same symbol)
+  heroCodeBoxes.forEach((box, i) => {
+    box.children[0].material = makeDiceMaterials(i);
+  });
+
+  // 8 more story boxes. They are hidden inside the crystal in the hero and
+  // emerge as the cluster opens up, then fold back in at the end.
+  const storyBoxes = [];
+  for (let i = 0; i < 8; i++) {
+    const idx = heroCodeBoxes.length + i;
+    const geo = new THREE.BoxGeometry(1.45, 1.45, 1.45);
+    const mesh = new THREE.Mesh(geo, makeDiceMaterials(idx));
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geo),
+      new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.7 })
+    );
+    const group = new THREE.Group();
+    group.add(mesh);
+    group.add(edges);
+    group.position.set(3.6, 3.4, -0.6);
+    group.scale.setScalar(0.001);
+    group.userData = { floatSpeed: 0.35 + i * 0.04, emerges: true };
+    heroCluster.add(group);
+    storyBoxes.push(group);
+  }
+  const labelBoxes = [...heroCodeBoxes, ...storyBoxes];
+
+  // Small cubes: raw white building blocks that turn brand blue as the story progresses
+  const voxelColorRaw = new THREE.Color(0xf1f5f9);
+  const voxelColorBuilt = new THREE.Color(0x60a5fa);
+  const voxelEmissiveRaw = new THREE.Color(0x0f172a);
+  const voxelEmissiveBuilt = new THREE.Color(0x1d4ed8);
+
+  const pieces = [
+    chromeCube1, chromeCube2, chromeCube3, chromeCube4, frostedCubeGroup,
+    ...labelBoxes, ...floatingVoxels
+  ];
+  const pieceCount = pieces.length;
+
+  // Pieces never spin endlessly: each one rocks gently around its designed
+  // angle, so the hero always returns to exactly the same composition.
+  pieces.forEach((p, i) => {
+    const isCodeBox = labelBoxes.includes(p);
+    const isBig = i < 5;
+    p.userData.isLabel = isCodeBox;
+    p.userData.baseRot = p.rotation.clone();
+    p.userData.rockAmp = isCodeBox ? 0.45 : isBig ? 0.12 : 0.3;
+    p.userData.rockSpeed = 0.35 + (i % 5) * 0.06;
+    p.userData.floatSpeed = p.userData.floatSpeed || 0.35 + (i % 7) * 0.05;
+    p.userData.floatPhase = (i * 1.7) % (Math.PI * 2);
+    p.userData.floatAmp = isCodeBox ? 0.25 : 0.18;
+  });
+
+  // Slot order for the travel formations, a steady rhythm:
+  //   label box · small cubes · label box · small cubes · … with a big frame
+  //   after every three label boxes. Small cubes fill the gaps.
+  const slotOf = new Array(pieceCount);
+  {
+    const labelIdx = labelBoxes.map((b) => pieces.indexOf(b));
+    const bigIdx = [0, 1, 2, 3, 4];
+    const majors = [];
+    let l = 0;
+    let b = 0;
+    while (l < labelIdx.length || b < bigIdx.length) {
+      for (let k = 0; k < 3 && l < labelIdx.length; k++) majors.push(labelIdx[l++]);
+      if (b < bigIdx.length) majors.push(bigIdx[b++]);
+    }
+    const majorSlots = majors.map((_, k) => Math.round((k * pieceCount) / majors.length));
+    majors.forEach((pieceIndex, k) => { slotOf[pieceIndex] = majorSlots[k]; });
+    let next = 0;
+    for (let i = 0; i < pieceCount; i++) {
+      if (slotOf[i] !== undefined) continue;
+      while (majorSlots.includes(next)) next++;
+      slotOf[i] = next++;
+    }
+  }
+  // Story boxes are hidden (scale 0) in the hero layout and full size while travelling
+  const formScaleOf = (p, formIndex) => (p.userData.emerges && (formIndex === 0 || formIndex === 4) ? 0.001 : 1);
+
+  // Formation 0: the original hero layout
+  const formHero = pieces.map((p) => p.position.clone());
+  // Formation 1: network, evenly spread over a sphere (Fibonacci lattice)
+  const formNetwork = pieces.map((_, i) => {
+    const k = slotOf[i];
+    const y = 1 - ((k + 0.5) / pieceCount) * 2;
+    const r = Math.sqrt(1 - y * y);
+    const theta = k * 2.39996;
+    return new THREE.Vector3(Math.cos(theta) * r * 10.5, y * 8, Math.sin(theta) * r * 10.5);
+  });
+  // Formation 2: ring facing the camera, tilted back ~25° so it reads as a ring
+  const RING_TILT = 0.44;
+  const formRing = pieces.map((_, i) => {
+    const a = (slotOf[i] / pieceCount) * Math.PI * 2;
+    const yFlat = Math.sin(a) * 12;
+    return new THREE.Vector3(Math.cos(a) * 12, yFlat * Math.cos(RING_TILT), yFlat * Math.sin(RING_TILT));
+  });
+  // Formation 3: pipeline, a gentle S-curve from left to right
+  const formPath = pieces.map((_, i) => {
+    const t = slotOf[i] / (pieceCount - 1);
+    return new THREE.Vector3((t - 0.5) * 30, Math.sin(t * Math.PI * 2) * 3.2, Math.cos(t * Math.PI * 3) * 2);
+  });
+  const formations = [formHero, formNetwork, formRing, formPath, formHero];
+  // Crystal position and size per formation: full size in the hero and at the
+  // end, small in the middle so each formation is the star of its section.
+  const diamondForms = [
+    new THREE.Vector3(3.6, 3.4, -0.6),
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(-16, 1.5, 0),
+    new THREE.Vector3(3.6, 3.4, -0.6)
+  ];
+  const diamondScales = [1, 0.5, 0.32, 0.4, 1];
+  const diamondTilt = diamondGroup.rotation.clone();
+
+  // Network links: each node joins its two nearest neighbours in the network formation
+  const linkPairs = [];
+  const linkSeen = new Set();
+  formNetwork.forEach((a, i) => {
+    formNetwork
+      .map((b, j) => ({ j, d: i === j ? Infinity : a.distanceToSquared(b) }))
+      .sort((m, n) => m.d - n.d)
+      .slice(0, 2)
+      .forEach(({ j }) => {
+        const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+        if (!linkSeen.has(key)) { linkSeen.add(key); linkPairs.push([i, j]); }
+      });
+  });
+  const linkPositions = new Float32Array(linkPairs.length * 6);
+  const linkGeo = new THREE.BufferGeometry();
+  linkGeo.setAttribute('position', new THREE.BufferAttribute(linkPositions, 3));
+  const linkMat = new THREE.LineBasicMaterial({
+    color: 0x60a5fa, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  const networkLinks = new THREE.LineSegments(linkGeo, linkMat);
+  networkLinks.visible = false;
+  heroCluster.add(networkLinks);
+
+  const smoothstep = (t) => t * t * (3 - 2 * t);
+  const lerpNum = (a, b, t) => a + (b - a) * t;
+
+  let journeyKeys = [];
+  let chapterKeys = [0, 0.3, 0.48, 0.62, 0.7, 0.9];
+  let maxScroll = 1;
+  let heroScale = heroCluster.scale.x;
+  let heroZ = heroCluster.position.z;
+
+  function sectionProgress(id, fallback) {
+    const el = document.getElementById(id);
+    if (!el) return fallback;
+    const top = el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.35;
+    return Math.min(1, Math.max(0, top / maxScroll));
+  }
+
+  function computeJourneyKeys() {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    heroScale = heroCluster.userData.baseScale || heroCluster.scale.x;
+    heroZ = heroCluster.userData.baseZ ?? heroCluster.position.z;
+    const TAU = Math.PI * 2;
+    const PI = Math.PI;
+    // Side offsets shrink on narrow (portrait) screens so shapes stay in view
+    const side = Math.min(1, camera.aspect / 1.6);
+    const hero = { x: baseClusterX, y: baseClusterY, z: heroZ };
+    // Sides alternate so the 3D never sits behind a centred heading.
+    // rot is a multiple of π where the ring/pipeline need to face the camera.
+    journeyKeys = [
+      { p: 0,                                   ...hero,                      s: 1.0,  rot: 0,       form: 0,    op: 0.95 },
+      { p: sectionProgress('about', 0.08),      x: -16 * side, y: 1,  z: -4,  s: 0.9,  rot: 0.8,     form: 0.55, op: 0.5  },
+      { p: sectionProgress('team', 0.2),        x: -15 * side, y: 0,  z: -4,  s: 1.0,  rot: 1.2,     form: 0.85, op: 0.46 },
+      { p: sectionProgress('services', 0.3),    x: 14 * side,  y: 2,  z: -4,  s: 1.3,  rot: 1.8,     form: 1,    op: 0.5  },
+      { p: sectionProgress('portfolio', 0.48),  x: 0,          y: 0,  z: -4,  s: 1.55, rot: PI,      form: 2,    op: 0.46 },
+      { p: sectionProgress('technologies', 0.62), x: 0,        y: 7,  z: -4,  s: 1.3,  rot: PI,      form: 2.6,  op: 0.45 },
+      { p: sectionProgress('process', 0.7),     x: 0,          y: 5,  z: -4,  s: 1.5,  rot: PI,      form: 3,    op: 0.5  },
+      { p: sectionProgress('faq', 0.8),         x: 22 * side,  y: 0,  z: -4,  s: 1.1,  rot: 1.5 * PI, form: 3.5, op: 0.42 },
+      { p: sectionProgress('contact', 0.9),     x: 16 * side,  y: 7.5, z: -6, s: 0.8,  rot: TAU,     form: 4,    op: 0.55 },
+      { p: 1,                                   x: -15 * side, y: 2,  z: -6,  s: 0.85, rot: TAU,     form: 4,    op: 0.6  }
+    ].sort((a, b) => a.p - b.p);
+    chapterKeys = [
+      0,
+      sectionProgress('services', 0.3),
+      sectionProgress('portfolio', 0.48),
+      sectionProgress('technologies', 0.62),
+      sectionProgress('process', 0.7),
+      sectionProgress('contact', 0.9)
+    ];
+  }
+
+  // Chapter position as a number (0 hero … 5 contact). Each flip happens in the
+  // last stretch before a section arrives, so a face stays readable all through it.
+  function chapterAt(p) {
+    for (let k = 0; k < chapterKeys.length - 1; k++) {
+      const a = chapterKeys[k];
+      const b = chapterKeys[k + 1];
+      if (p < b) {
+        const t = Math.min(1, Math.max(0, (p - a) / Math.max(1e-5, b - a)));
+        return k + smoothstep(Math.min(1, Math.max(0, (t - 0.6) / 0.4)));
+      }
+    }
+    return chapterKeys.length - 1;
+  }
+
+  function sampleJourney(p) {
+    if (p <= journeyKeys[0].p) return journeyKeys[0];
+    for (let k = 0; k < journeyKeys.length - 1; k++) {
+      const a = journeyKeys[k];
+      const b = journeyKeys[k + 1];
+      if (p <= b.p) {
+        const t = smoothstep((p - a.p) / Math.max(1e-5, b.p - a.p));
+        const out = {};
+        for (const key of ['x', 'y', 'z', 's', 'rot', 'form', 'op']) out[key] = lerpNum(a[key], b[key], t);
+        return out;
+      }
+    }
+    return journeyKeys[journeyKeys.length - 1];
+  }
+
+  let scrollTarget = 0;
+  let scrollSmooth = 0;
+  const readScroll = () => {
+    scrollTarget = Math.min(1, Math.max(0, (window.scrollY || window.pageYOffset) / maxScroll));
+  };
+  window.addEventListener('scroll', readScroll, { passive: true });
+
+  heroCluster.userData.baseScale = heroCluster.scale.x;
+  heroCluster.userData.baseZ = heroCluster.position.z;
+  window.addEventListener('resize', () => {
+    heroCluster.userData.baseScale = heroCluster.scale.x;
+    heroCluster.userData.baseZ = heroCluster.position.z;
+    computeJourneyKeys();
+    readScroll();
+  }, { passive: true });
+  window.addEventListener('load', () => { computeJourneyKeys(); readScroll(); });
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => { computeJourneyKeys(); readScroll(); }).observe(document.body);
+  }
+  computeJourneyKeys();
+  readScroll();
+  scrollSmooth = scrollTarget;
+
+  // ══════════════════════════════════════════════════════════════
+  // RENDER LOOP
+  // ══════════════════════════════════════════════════════════════
+  const tmpVec = new THREE.Vector3();
+  const faceQuat = new THREE.Quaternion();
+  const clusterInv = new THREE.Quaternion();
+  const tiltQuat = new THREE.Quaternion();
+  const tiltEuler = new THREE.Euler();
+  const lookQuat = new THREE.Quaternion();
+  const worldPos = new THREE.Vector3();
+  const toCamera = new THREE.Vector3();
+  const FORWARD = new THREE.Vector3(0, 0, 1);
+  let lastFrameTime = performance.now();
+  let lastOpacity = '';
+
+  function render3dScene(now = performance.now()) {
+    const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+    lastFrameTime = now;
     frameCount++;
     const time = frameCount * 0.01;
 
     targetX += (mouseX - targetX) * 0.055;
     targetY += (mouseY - targetY) * 0.055;
 
-    // ── Unified Auto-Rotation & Responsive 3D Mouse Tilt for Hero Cluster ──
+    // Ease toward the scroll position (frame-rate independent)
+    scrollSmooth += (scrollTarget - scrollSmooth) * (1 - Math.exp(-dt * 4.5));
+    const s = sampleJourney(scrollSmooth);
+
+    // Which two formations are we between, and how far?
+    const fIndex = Math.min(Math.floor(s.form), formations.length - 2);
+    const fT = smoothstep(Math.min(1, Math.max(0, s.form - fIndex)));
+    const formA = formations[fIndex];
+    const formB = formations[fIndex + 1];
+
+    // Ring sways gently while on screen; the sway fades to zero as you leave,
+    // so the pose depends only on scroll position (no drift after a round trip)
+    const ringWeight = Math.max(0, 1 - Math.abs(s.form - 2));
+    const ringSway = ringWeight * Math.sin(time * 0.18) * 0.28;
+
+    // Cluster placement
+    heroCluster.position.set(s.x, s.y, s.z);
+    heroCluster.scale.setScalar(heroScale * s.s);
     heroCluster.rotation.x = targetY * 0.014 + Math.cos(time * 0.28) * 0.025;
-    heroCluster.rotation.y = targetX * 0.016 + Math.sin(time * 0.35) * 0.035;
+    heroCluster.rotation.y = s.rot + ringSway + targetX * 0.016 + Math.sin(time * 0.35) * 0.035;
 
-    // ── Diamond Crystal Polyhedron Continuous Auto-Rotation & Breathing ──
-    diamondGroup.rotation.x += 0.0016;
-    diamondGroup.rotation.y += 0.0022;
-    diamondGroup.position.x = 3.6;
-    diamondGroup.position.y = 3.4 + Math.sin(time * 0.5) * 0.35;
+    // Which chapter face the label boxes should show
+    const chapter = chapterAt(scrollSmooth);
+    const cIndex = Math.min(Math.floor(chapter), CHAPTERS.length - 2);
+    const cT = chapter - cIndex;
+    faceQuat.copy(FACE_QUATS[CHAPTER_FACE[CHAPTERS[cIndex]]])
+      .slerp(FACE_QUATS[CHAPTER_FACE[CHAPTERS[cIndex + 1]]], cT);
+    heroCluster.updateMatrixWorld();
+    clusterInv.copy(heroCluster.quaternion).invert();
 
-    // Inner Nested Polyhedron Layered Counter-Spin
-    innerDiamondGroup.rotation.x -= 0.0028;
-    innerDiamondGroup.rotation.y += 0.0035;
-    innerDiamondGroup.position.x = 0;
-
-    // ── Polished Chrome Frame Cubes Continuous 3D Auto-Rotation & Hover Physics ──
-    chromeCube1.rotation.y += 0.0030;
-    chromeCube1.rotation.x += 0.0018;
-    chromeCube1.position.y = 2.4 + Math.sin(time * 0.45) * 0.20;
-
-    chromeCube2.rotation.y -= 0.0026;
-    chromeCube2.rotation.z += 0.0018;
-    chromeCube2.position.y = -1.8 + Math.sin(time * 0.45 + 0.8) * 0.18;
-
-    chromeCube3.rotation.x += 0.0022;
-    chromeCube3.rotation.y += 0.0028;
-    chromeCube3.position.y = -4.4 + Math.sin(time * 0.45 + 1.6) * 0.18;
-
-    chromeCube4.rotation.y += 0.0026;
-    chromeCube4.rotation.x -= 0.0016;
-    chromeCube4.position.y = -3.8 + Math.sin(time * 0.45 + 2.4) * 0.20;
-
-    // ── Frosted Solid Glass Cube Continuous Auto-Rotation & Float ──
-    frostedCubeGroup.rotation.y += 0.0032;
-    frostedCubeGroup.rotation.x += 0.0020;
-    frostedCubeGroup.position.y = -4.0 + Math.sin(time * 0.45 + 1.2) * 0.18;
-
-    // ── Side Coding Icon Glass Boxes Continuous 3D Auto-Rotation & Float ──
-    heroCodeBoxes.forEach(b => {
-      b.rotation.x += b.userData.rotX;
-      b.rotation.y += b.userData.rotY;
-      b.position.y = b.userData.baseY + Math.sin(time * b.userData.floatSpeed + b.userData.phase) * 0.25;
+    // Pieces move between formations; they float and rock around their base pose
+    pieces.forEach((p, i) => {
+      tmpVec.lerpVectors(formA[i], formB[i], fT);
+      const u = p.userData;
+      p.position.set(tmpVec.x, tmpVec.y + Math.sin(time * u.floatSpeed + u.floatPhase) * u.floatAmp, tmpVec.z);
+      const rock = time * u.rockSpeed + u.floatPhase;
+      if (u.isLabel) {
+        // Turn the current chapter's face toward the camera from wherever the box
+        // is on screen (so off-centre boxes don't show a side face), with a light
+        // tilt so it still reads as a cube.
+        p.getWorldPosition(worldPos);
+        toCamera.subVectors(camera.position, worldPos).normalize();
+        lookQuat.setFromUnitVectors(FORWARD, toCamera);
+        tiltEuler.set(0.2 + Math.sin(rock) * 0.08, -0.24 + Math.sin(rock * 0.8 + 1.3) * 0.1, 0);
+        tiltQuat.setFromEuler(tiltEuler);
+        p.quaternion.copy(clusterInv).multiply(lookQuat).multiply(tiltQuat).multiply(faceQuat);
+      } else {
+        p.rotation.set(
+          u.baseRot.x + Math.sin(rock) * u.rockAmp,
+          u.baseRot.y + Math.sin(rock * 0.8 + 1.3) * u.rockAmp,
+          u.baseRot.z
+        );
+      }
+      if (u.emerges) p.scale.setScalar(lerpNum(formScaleOf(p, fIndex), formScaleOf(p, fIndex + 1), fT));
     });
 
-    // ── Floating Glass Voxels Auto-Tumble & Drift ──
-    floatingVoxels.forEach(v => {
-      v.rotation.x += 0.004;
-      v.rotation.y += 0.005;
-      v.position.y = v.userData.baseY + Math.sin(time * v.userData.speed + v.userData.rotOffset) * 0.20;
-    });
+    // Colour story: small cubes start as raw white blocks and become brand blue
+    const built = Math.min(1, Math.max(0, (s.form - 0.5) / 3.5));
+    voxelMat.color.lerpColors(voxelColorRaw, voxelColorBuilt, built);
+    voxelMat.emissive.lerpColors(voxelEmissiveRaw, voxelEmissiveBuilt, built);
+    voxelMat.emissiveIntensity = 0.3 + built * 0.6;
 
-    // ── Interactive Mouse Light (Responsive specular gleam on crystal & chrome) ──
-    mouseCrystalLight.position.x = baseClusterX + 3.5 + targetX * 0.40;
-    mouseCrystalLight.position.y = baseClusterY + 3.0 - targetY * 0.40;
+    // Crystal: centre of every formation, smaller in the middle sections.
+    // Keeps its designed tilt and only turns around its upright axis.
+    tmpVec.lerpVectors(diamondForms[fIndex], diamondForms[fIndex + 1], fT);
+    diamondGroup.position.set(tmpVec.x, tmpVec.y + Math.sin(time * 0.5) * 0.35, tmpVec.z);
+    diamondGroup.scale.setScalar(lerpNum(diamondScales[fIndex], diamondScales[fIndex + 1], fT));
+    diamondGroup.rotation.set(diamondTilt.x, diamondTilt.y + time * 0.22, diamondTilt.z);
+    innerDiamondGroup.rotation.set(0, -time * 0.35, 0);
 
-    // ── Section Object Rotations ──
-    sectionObjects.forEach((obj, i) => {
-      obj.rotation.x += 0.0015 + i * 0.0004;
-      obj.rotation.y += 0.0012 + i * 0.0003;
-    });
+    // Network links fade in around the "network" formation
+    const netWeight = Math.max(0, 1 - Math.abs(s.form - 1) * 1.6);
+    networkLinks.visible = netWeight > 0.01;
+    if (networkLinks.visible) {
+      linkPairs.forEach(([a, b], k) => {
+        const pa = pieces[a].position;
+        const pb = pieces[b].position;
+        linkPositions.set([pa.x, pa.y, pa.z, pb.x, pb.y, pb.z], k * 6);
+      });
+      linkGeo.attributes.position.needsUpdate = true;
+      linkMat.opacity = netWeight * 0.45;
+    }
 
-    // ── Code Cubes: Slow Hover Float + Rotation ──
-    codeCubes.forEach((cube) => {
-      cube.position.y = cube.userData.baseY + Math.sin(time * cube.userData.speed + cube.userData.speed) * 0.3;
-      cube.rotation.x += cube.userData.rotSpeed * 0.6;
-      cube.rotation.y += cube.userData.rotSpeed * 0.4;
-    });
+    // Mouse light follows the cluster
+    mouseCrystalLight.position.x = s.x + 3.5 + targetX * 0.40;
+    mouseCrystalLight.position.y = s.y + 3.0 - targetY * 0.40;
 
-    // ── Cosmic Starfield Twinkle & Parallax Counter-Drift ──
+    // Starfield drifts as you travel down the page
     particles.rotation.y += 0.00018;
     particles.position.x = -targetX * 0.08;
     particles.position.y = targetY * 0.08;
     particleMat.opacity = 0.55 + Math.sin(time * 1.6) * 0.15;
+    ambientGroup.position.y = scrollSmooth * 40;
 
-    // ── Camera: Smooth & Balanced Parallax Depth ──
+    // Camera parallax
     camera.position.x = targetX * 0.20;
     camera.position.y = -targetY * 0.20;
     camera.lookAt(scene.position);
 
-    // ── Solution 1: Unified, Smooth & Gentle Parallax Scroll ──
-    const scrollY = window.scrollY || window.pageYOffset;
-    const heroHeight = window.innerHeight || 800;
-
-    // Gentle upward drift for the hero cluster: max ~20 units with smooth lerp inertia
-    const targetHeroY = (scrollY / heroHeight) * 20;
-    heroScrollY += (targetHeroY - heroScrollY) * 0.08;
-    heroCluster.position.y = baseClusterY + heroScrollY;
-
-    // Ambient background drift: very slow and subtle
-    ambientGroup.position.y = (scrollY / heroHeight) * 10;
-
-    // Soft fade as user scrolls past hero so 3D objects never distract from reading content
-    if (bg3dCanvas) {
-      const exitProgress = Math.min(1, Math.max(0, (scrollY - 80) / (heroHeight * 0.75)));
-      // Dims from 0.95 in hero down to 0.25 subtle background ambiance
-      bg3dCanvas.style.opacity = (0.95 - exitProgress * 0.70).toFixed(3);
+    // Dim behind content, bright in hero and at the end
+    const opacity = s.op.toFixed(3);
+    if (opacity !== lastOpacity) {
+      bg3dCanvas.style.opacity = opacity;
+      lastOpacity = opacity;
     }
 
     renderer.render(scene, camera);
 
-    if (!document.hidden) {
-      sceneAnimId = requestAnimationFrame(render3dScene);
-    } else {
-      sceneAnimId = null;
-    }
+    sceneAnimId = document.hidden ? null : requestAnimationFrame(render3dScene);
   }
 
   let sceneAnimId = requestAnimationFrame(render3dScene);
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !sceneAnimId) {
+      lastFrameTime = performance.now();
       sceneAnimId = requestAnimationFrame(render3dScene);
     }
   });

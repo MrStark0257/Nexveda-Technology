@@ -32,18 +32,6 @@ body.light-theme {
 html {
   scroll-behavior: smooth;
 }
-html.lenis, html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
 body {
   margin: 0;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -5647,14 +5635,6 @@ body.light-theme .hero-actions .btn.btn-secondary-pill {
   color: #0f172a !important;
 }
 
-/* Primary hero button: soft breathing glow to draw the eye */
-.hero-actions .btn.btn-primary-pill {
-  animation: ctaGlow 3.2s ease-in-out infinite;
-}
-@keyframes ctaGlow {
-  0%, 100% { box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-  50%      { box-shadow: 0 10px 38px rgba(56, 189, 248, 0.6), 0 0 22px rgba(129, 140, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-}
 
 /* Badge: gradient hairline border, readable text */
 .hero-badge {
@@ -5759,6 +5739,265 @@ body.light-theme .hero-highlights li {
   .hero-highlights li { font-size: 0.74rem; padding: 0.32rem 0.7rem; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-actions .btn.btn-primary-pill { animation: none; }
+
+/* ══════════════════════════════════════════════════════════════
+   MOTION: hero entrance (CSS only, plays once) + scroll reveals
+   ══════════════════════════════════════════════════════════════ */
+@keyframes nvRise {
+  from { opacity: 0; transform: translateY(26px); filter: blur(10px); }
+  to   { opacity: 1; transform: translateY(0);    filter: blur(0); }
+}
+@keyframes nvFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* "backwards" fill: hidden before start, then hands styles back after */
+  .hero .hero-badge          { animation: nvRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards; }
+  .hero .hero-title-line:nth-child(1) { animation: nvRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards; }
+  .hero .hero-title-line:nth-child(2) { animation: nvRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.42s backwards; }
+  .hero .hero-title-line.hero-title-highlight {
+    animation: nvRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.54s backwards,
+               heroGradientFlow 6s ease 1.5s infinite;
+  }
+  .hero .hero-description    { animation: nvRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.7s backwards; }
+  .hero .hero-actions        { animation: nvRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.85s backwards; }
+  .hero .hero-highlights li  { animation: nvRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .hero .hero-highlights li:nth-child(1) { animation-delay: 1.0s; }
+  .hero .hero-highlights li:nth-child(2) { animation-delay: 1.07s; }
+  .hero .hero-highlights li:nth-child(3) { animation-delay: 1.14s; }
+  .hero .hero-highlights li:nth-child(4) { animation-delay: 1.21s; }
+  .hero .hero-scroll         { animation: nvFadeIn 1s ease 1.5s backwards; }
+  .site-header               { animation: nvFadeIn 0.8s ease 0.05s backwards; }
+  .bg-3d-canvas              { animation: nvFadeIn 1.6s ease 0.2s backwards; }
+}
+
+/* Scroll reveals (classes added by script.js; removed after playing) */
+html .nv-reveal {
+  opacity: 0 !important;
+  translate: 0 34px;
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--nv-delay, 0ms),
+              translate 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--nv-delay, 0ms) !important;
+}
+html .nv-reveal.nv-in {
+  opacity: 1 !important;
+  translate: 0 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PERFORMANCE: no live blur on things that scroll
+   backdrop-filter re-blurs everything behind an element on every scroll
+   frame; over a WebGL background that is the main source of scroll lag.
+   Kept only on the fixed header, mobile drawer and modal overlay.
+   ══════════════════════════════════════════════════════════════ */
+.glass-card-float,
+.hero-frame,
+.floating-card,
+.glass-card,
+.team-role-tag,
+.service-card,
+.filter-btn,
+.port-category-badge,
+.portfolio-img-holder.dual-split .dual-pill,
+.tech-pill-badge,
+.process-card-front,
+.process-card-back,
+.faq-item,
+.hero-badge,
+.btn-secondary-pill,
+.hero-actions .btn.btn-secondary-pill,
+.custom-cursor-ring,
+.custom-cursor-ring.hovering {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Gradient headline: drop-shadow filter on animated gradient text repaints
+   every frame; the gradient alone carries the effect */
+.hero-title-highlight {
+  filter: none;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MOUSE-REACTIVE CARDS
+   A soft light follows the cursor and the border lights up under it.
+   Work cards also tilt a little. Positions come from js (--mx/--my/--rx/--ry).
+   ══════════════════════════════════════════════════════════════ */
+.team-card, .portfolio-card { position: relative; }
+
+.nv-spot-on .service-card::before,
+.nv-spot-on .portfolio-card::before,
+.nv-spot-on .team-card::before,
+.nv-spot-on .process-card-front::before,
+.nv-spot-on .service-card::after,
+.nv-spot-on .portfolio-card::after,
+.nv-spot-on .team-card::after,
+.nv-spot-on .process-card-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  z-index: 4;
+}
+/* inner glow */
+.nv-spot-on .service-card::after,
+.nv-spot-on .portfolio-card::after,
+.nv-spot-on .team-card::after,
+.nv-spot-on .process-card-front::after {
+  background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.11), transparent 45%);
+}
+/* lit border */
+.nv-spot-on .service-card::before,
+.nv-spot-on .portfolio-card::before,
+.nv-spot-on .team-card::before,
+.nv-spot-on .process-card-front::before {
+  padding: 1px;
+  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(125, 211, 252, 0.95), rgba(99, 102, 241, 0.35) 40%, transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.nv-spot-on .service-card:hover::before,
+.nv-spot-on .service-card:hover::after,
+.nv-spot-on .portfolio-card:hover::before,
+.nv-spot-on .portfolio-card:hover::after,
+.nv-spot-on .team-card:hover::before,
+.nv-spot-on .team-card:hover::after,
+.nv-spot-on .process-card:hover .process-card-front::before,
+.nv-spot-on .process-card:hover .process-card-front::after {
+  opacity: 1;
+}
+.nv-spot-on .portfolio-card:hover {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px) !important;
+  transition: transform 0.18s ease-out, border-color 0.35s, box-shadow 0.35s !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PROCESS TIMELINE
+   Each step gets a node on a rail. As you scroll, nodes light up one
+   after another and the rail fills towards the next step.
+   ══════════════════════════════════════════════════════════════ */
+@property --rail {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.workflow-line-track { display: none !important; }
+.process-grid {
+  --pgap: 1.8rem;
+  column-gap: var(--pgap) !important;
+  row-gap: 3.6rem !important;
+  padding-top: 2.4rem;
+}
+.process-grid .process-card { position: relative; }
+.process-grid .process-card::before,
+.process-grid .process-card::after {
+  content: "";
+  position: absolute;
+  top: -1.7rem;
+  pointer-events: none;
+}
+/* rail segment to the next step */
+.process-grid .process-card::after {
+  left: 50%;
+  width: calc(100% + var(--pgap));
+  height: 2px;
+  margin-top: -1px;
+  z-index: 0;
+  background:
+    linear-gradient(90deg, #38bdf8, #6366f1) 0 0 / var(--rail) 100% no-repeat,
+    rgba(56, 189, 248, 0.14);
+  box-shadow: 0 0 0 rgba(56, 189, 248, 0);
+  transition: --rail 0.7s cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0s);
+}
+.process-grid .process-card.rail-on::after {
+  --rail: 100%;
+}
+/* step node */
+.process-grid .process-card::before {
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: #0a1428;
+  border: 2px solid rgba(56, 189, 248, 0.35);
+  z-index: 1;
+  transition: background 0.4s ease var(--d, 0s), border-color 0.4s ease var(--d, 0s), box-shadow 0.4s ease var(--d, 0s), transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s);
+}
+.process-grid .process-card.is-lit::before {
+  background: #38bdf8;
+  border-color: #bae6fd;
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.15), 0 0 18px rgba(56, 189, 248, 0.85);
+  transform: scale(1.15);
+}
+.process-grid .process-card .process-card-front {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s ease var(--d, 0s), box-shadow 0.35s ease !important;
+}
+.process-grid .process-card.is-lit .process-card-front {
+  border-color: rgba(56, 189, 248, 0.32) !important;
+}
+@media (min-width: 993px) {
+  .process-grid .process-card:nth-child(3n)::after { display: none; }
+}
+@media (min-width: 601px) and (max-width: 992px) {
+  .process-grid { --pgap: 1.4rem; }
+  .process-grid .process-card:nth-child(2n)::after { display: none; }
+}
+@media (max-width: 600px) {
+  .process-grid { --pgap: 1.5rem; row-gap: 3rem !important; }
+  .process-grid .process-card::after { display: none; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   TRANSPARENT GLASS CARDS (dark theme, whole site)
+   Light tint + thin bright edge so the 3D background shows through
+   while text stays readable. Project images stay solid.
+   ══════════════════════════════════════════════════════════════ */
+body:not(.light-theme) .glass-card,
+body:not(.light-theme) .service-card,
+body:not(.light-theme) .portfolio-card,
+body:not(.light-theme) .process-card-front,
+body:not(.light-theme) .process-card-back,
+body:not(.light-theme) .stat-card,
+body:not(.light-theme) .contact-form,
+body:not(.light-theme) .contact-details,
+body:not(.light-theme) .testimonial-showcase,
+body:not(.light-theme) .about-main-card,
+body:not(.light-theme) .values-card,
+body:not(.light-theme) .team-card,
+body:not(.light-theme) .faq-item,
+body:not(.light-theme) .tpl-card,
+body:not(.light-theme) .tpl-details-section-card,
+body:not(.light-theme) .tpl-checkout-summary {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.34), rgba(10, 18, 38, 0.24)) !important;
+  border: 1px solid rgba(148, 197, 255, 0.17) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 12px 32px rgba(0, 0, 0, 0.22) !important;
+}
+
+body:not(.light-theme) .service-card:hover,
+body:not(.light-theme) .portfolio-card:hover,
+body:not(.light-theme) .stat-card:hover,
+body:not(.light-theme) .team-card:hover,
+body:not(.light-theme) .process-card-front:hover,
+body:not(.light-theme) .tpl-card:hover {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.46), rgba(10, 18, 38, 0.36)) !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 30px rgba(37, 99, 235, 0.25) !important;
+}
+
+/* lit process steps keep their blue edge */
+body:not(.light-theme) .process-grid .process-card.is-lit .process-card-front {
+  border-color: rgba(56, 189, 248, 0.4) !important;
+}
+
+/* a touch of shadow keeps card text crisp over moving 3D shapes */
+body:not(.light-theme) :is(.service-card, .portfolio-card .card-body, .process-card-front, .process-card-back, .team-card, .faq-item, .values-card, .about-main-card, .stat-card) :is(h3, h4, p, li) {
+  text-shadow: 0 1px 3px rgba(2, 6, 23, 0.65);
 }
