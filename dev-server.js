@@ -207,7 +207,7 @@ if ((connectionString || pgHost) && process.env.DB_TYPE !== 'sqlite' && Pool) {
         } catch (dbCreateErr) {
           console.warn('Database auto-creation note:', dbCreateErr.message);
         } finally {
-          await adminPool.end().catch(() => {});
+          await adminPool.end().catch(() => { });
         }
       }
 
@@ -285,6 +285,7 @@ app.use((req, res, next) => {
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' https://images.unsplash.com data: blob:",
       "connect-src 'self' https://formsubmit.co",
+      "frame-src 'self' https: blob:",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -368,6 +369,7 @@ app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 // Whitelist static public assets only (never expose root server files or DB directory)
 const PUBLIC_STATIC_FILES = new Set([
   '/index.html',
+  '/favicon.ico',
   '/robots.txt',
   '/sitemap.xml',
   '/site.webmanifest'
@@ -375,6 +377,22 @@ const PUBLIC_STATIC_FILES = new Set([
 
 app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.get(['/templates', '/templates/', '/templates.html'], (_req, res) => {
+  res.sendFile(path.join(__dirname, 'templates', 'index.html'));
+});
+
+app.get('/template-preview.html', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'templates', 'preview.html'));
+});
+
+app.get('/template-details.html', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'templates', 'details.html'));
+});
+
+app.get('/template-checkout.html', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'templates', 'checkout.html'));
 });
 
 app.get(Array.from(PUBLIC_STATIC_FILES), (req, res) => {
@@ -386,6 +404,7 @@ const staticOpts = { dotfiles: 'deny', index: false, maxAge: '1h' };
 app.use('/css', express.static(path.join(__dirname, 'css'), staticOpts));
 app.use('/js', express.static(path.join(__dirname, 'js'), staticOpts));
 app.use('/legal', express.static(path.join(__dirname, 'legal'), staticOpts));
+app.use('/templates', express.static(path.join(__dirname, 'templates'), staticOpts));
 app.use('/images', express.static(path.join(__dirname, 'images'), staticOpts));
 app.use('/assets', express.static(path.join(__dirname, 'assets'), staticOpts));
 
