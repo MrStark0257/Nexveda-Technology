@@ -207,7 +207,7 @@ if ((connectionString || pgHost) && process.env.DB_TYPE !== 'sqlite' && Pool) {
         } catch (dbCreateErr) {
           console.warn('Database auto-creation note:', dbCreateErr.message);
         } finally {
-          await adminPool.end().catch(() => {});
+          await adminPool.end().catch(() => { });
         }
       }
 
@@ -285,6 +285,7 @@ app.use((req, res, next) => {
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' https://images.unsplash.com data: blob:",
       "connect-src 'self' https://formsubmit.co",
+      "frame-src 'self' https: blob:",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -369,6 +370,10 @@ app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 const PUBLIC_STATIC_FILES = new Set([
   '/index.html',
   '/favicon.ico',
+  '/templates.html',
+  '/template-preview.html',
+  '/template-details.html',
+  '/template-checkout.html',
   '/robots.txt',
   '/sitemap.xml',
   '/site.webmanifest'
@@ -376,6 +381,10 @@ const PUBLIC_STATIC_FILES = new Set([
 
 app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.get('/templates', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'templates.html'));
 });
 
 app.get(Array.from(PUBLIC_STATIC_FILES), (req, res) => {
