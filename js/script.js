@@ -821,7 +821,7 @@ const meetProfileData = {
   location: "Gujarat, India",
   phone: "+91 9824999054",
   email: "haneypavagadhi1234@gmail.com",
-  resumePdfUrl: "assets/resumes/meet-pavagadhi-resume.pdf",
+  portfolioUrl: "https://meet-pavagadhi.vercel.app/",
   avatarUrl: "images/meet-pavagadhi.jpg",
   summary: "Hi, I'm Meet — a developer and designer specializing in 3D animation, game development, web design, and graphic design. With expertise in Blender, Maya, and Adobe Creative Suite, I create engaging visuals, interactive experiences, and high-performance digital products. Passionate about turning ideas into impactful results through creativity, technical precision, and attention to detail.",
   skillsDesign: ["Web Design", "Design Thinking", "Wireframe Creation", "3D Animation (Blender, Maya, 3ds Max, Cinema 4D)", "Graphic Design (Photoshop, Illustrator)", "Video Editing (Premiere Pro, After Effects)"],
@@ -908,19 +908,18 @@ function openMeetModal() {
       </div>
     </div>
 
-    <!-- Official PDF Resume Download Banner -->
+    <!-- Portfolio Website Banner -->
     <div class="modal-drive-banner">
       <div class="drive-banner-info">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="12" y1="18" x2="12" y2="12"></line>
-          <polyline points="9 15 12 18 15 15"></polyline>
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
         </svg>
-        <span><strong>Official Resume Document:</strong> Download Meet Pavagadhi's complete PDF CV</span>
+        <span><strong>Portfolio Website:</strong> View Meet Pavagadhi's work and full profile online</span>
       </div>
-      <a href="${data.resumePdfUrl}" target="_blank" download class="btn-drive-link">
-        <span>Download PDF Resume</span>
+      <a href="${data.portfolioUrl}" target="_blank" rel="noopener noreferrer" class="btn-drive-link">
+        <span>Visit Portfolio</span>
       </a>
     </div>
 
@@ -1757,57 +1756,50 @@ if (bg3dCanvas && window.THREE) {
   heroCluster.add(diamondGroup);
 
   // ══════════════════════════════════════════════════════════════
-  // GLINT: now and then a cube catches the light, shines and fades back.
-  // Each piece has its own random timer, so only one or two shine at once.
+  // EDGE FLOW: pulses of light run along every cube edge, top-left to
+  // bottom-right, with a head that is nearly white and a tail that fades
+  // from cyan to violet. One shared set of uniforms drives every edge.
   // ══════════════════════════════════════════════════════════════
-  const sparkleTexture = (() => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const g = c.getContext('2d');
-    const core = g.createRadialGradient(64, 64, 0, 64, 64, 22);
-    core.addColorStop(0, 'rgba(255,255,255,1)');
-    core.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = core;
-    g.fillRect(0, 0, 128, 128);
-    // four-point star rays
-    g.fillStyle = 'rgba(255,255,255,0.95)';
-    [[64, 4, 64, 124, 3.2], [4, 64, 124, 64, 3.2]].forEach(([x1, y1, x2, y2, w]) => {
-      const ray = g.createLinearGradient(x1, y1, x2, y2);
-      ray.addColorStop(0, 'rgba(255,255,255,0)');
-      ray.addColorStop(0.5, 'rgba(255,255,255,1)');
-      ray.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = ray;
-      if (x1 === x2) g.fillRect(64 - w / 2, 0, w, 128);
-      else g.fillRect(0, 64 - w / 2, 128, w);
-    });
-    return new THREE.CanvasTexture(c);
-  })();
-  const glinters = [];
-  const GLINT_DURATION = 0.9; // seconds
-  const SHINE_WHITE = new THREE.Color(0xffffff);
-  const SHINE_BLUE = new THREE.Color(0x7dd3fc);
-  // Register a piece: mat = its surface material, line = its edge lines,
-  // corner = where the sparkle pops, gap = [min, range] seconds between shines
-  function addGlinter(group, mat, line, corner, sparkleSize, gap) {
-    const sparkle = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: sparkleTexture,
-      color: 0xffffff,
+  const FLOW_DIR = new THREE.Vector3(1, -1, 0).normalize();
+  const flowUniforms = {
+    uTime: { value: 0 },
+    uDir: { value: FLOW_DIR },
+    uMin: { value: -10 },          // cluster extent along the flow (set each frame)
+    uSpan: { value: 20 },
+    uPeriod: { value: 5.5 },       // seconds for a pulse to cross one wavelength
+    uWaves: { value: 1.35 },       // pulses across the cluster at once
+    uHead: { value: new THREE.Color(0xe0f2fe) },
+    uCyan: { value: new THREE.Color(0x38bdf8) },
+    uViolet: { value: new THREE.Color(0x8b5cf6) }
+  };
+  // onTop: drawn over the metal bars of the open frames (they would hide a 1px line)
+  function makeFlowEdgeMaterial(baseOpacity, onTop = false) {
+    return new THREE.ShaderMaterial({
+      uniforms: Object.assign({ uOpacity: { value: baseOpacity } }, flowUniforms),
       transparent: true,
-      opacity: 0,
-      depthTest: false,
+      depthTest: !onTop,
       depthWrite: false,
-      blending: THREE.AdditiveBlending
-    }));
-    sparkle.position.copy(corner);
-    sparkle.visible = false;
-    group.add(sparkle);
-    glinters.push({
-      mat, line, sparkle, sparkleSize, gap,
-      baseEmissive: mat.emissive.clone(),
-      baseIntensity: mat.emissiveIntensity,
-      baseLineOpacity: line ? line.opacity : 0,
-      start: -100,
-      next: performance.now() / 1000 + 1 + Math.random() * (gap[0] + gap[1])
+      vertexShader: `
+        varying vec3 vWorld;
+        void main() {
+          vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        uniform float uTime, uMin, uSpan, uPeriod, uWaves, uOpacity;
+        uniform vec3 uDir, uHead, uCyan, uViolet;
+        varying vec3 vWorld;
+        void main() {
+          float u = (dot(vWorld, uDir) - uMin) / uSpan;
+          float ph = fract(uTime / uPeriod - u * uWaves);   // 0 = pulse head, rising behind it
+          float tail = exp(-ph * 6.0);
+          float head = exp(-ph * 60.0);
+          vec3 flowCol = mix(uCyan, uViolet, smoothstep(0.03, 0.3, ph));
+          flowCol = mix(flowCol, uHead, head);
+          float glow = clamp(tail * 0.85 + head, 0.0, 1.0);
+          vec3 col = mix(vec3(1.0), flowCol, smoothstep(0.0, 0.25, glow));
+          gl_FragColor = vec4(col, clamp(uOpacity + glow * (1.0 - uOpacity), 0.0, 1.0));
+        }`
     });
   }
 
@@ -1866,14 +1858,10 @@ if (bg3dCanvas && window.THREE) {
     // Precision chamfer bevel catchlight (EdgesGeometry only, NO diagonal triangles)
     const bevelLine = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(size, size, size)),
-      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.40 })
+      makeFlowEdgeMaterial(0.40, true)
     );
+    bevelLine.renderOrder = 2;
     group.add(bevelLine);
-
-    // Own copy of the metal so this frame can catch the light on its own
-    const frameMat = matChrome.clone();
-    group.children.forEach((c) => { if (c.isMesh) c.material = frameMat; });
-    addGlinter(group, frameMat, bevelLine.material, new THREE.Vector3(half, half, half), 2.8, [7, 9]);
 
     return group;
   }
@@ -1918,7 +1906,7 @@ if (bg3dCanvas && window.THREE) {
   const frostedCubeMesh = new THREE.Mesh(frostedCubeGeo, frostedCubeMat);
   const frostedCubeWire = new THREE.LineSegments(
     new THREE.EdgesGeometry(frostedCubeGeo),
-    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
+    makeFlowEdgeMaterial(0.85)
   );
   const frostedCubeGroup = new THREE.Group();
   frostedCubeGroup.add(frostedCubeMesh);
@@ -1926,7 +1914,6 @@ if (bg3dCanvas && window.THREE) {
   frostedCubeGroup.position.set(-2.4, -4.0, 2.0);
   frostedCubeGroup.rotation.copy(isoRot);
   heroCluster.add(frostedCubeGroup);
-  addGlinter(frostedCubeGroup, frostedCubeMat, frostedCubeWire.material, new THREE.Vector3(0.75, 0.75, 0.75), 2.6, [5, 7]);
 
   // ══════════════════════════════════════════════════════════════
   // FLOATING GLASS VOXELS / MICRO-CUBES (Isometric Diagonals)
@@ -1970,11 +1957,10 @@ if (bg3dCanvas && window.THREE) {
 
   voxelPositions.forEach(([x, y, z, s]) => {
     const vGeo = new THREE.BoxGeometry(s, s, s);
-    const vMat = voxelMat.clone(); // story colour is copied in each frame; lets one cube shine alone
-    const vMesh = new THREE.Mesh(vGeo, vMat);
+    const vMesh = new THREE.Mesh(vGeo, voxelMat);
     const vEdges = new THREE.LineSegments(
       new THREE.EdgesGeometry(vGeo),
-      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.60 })
+      makeFlowEdgeMaterial(0.60)
     );
     const vGroup = new THREE.Group();
     vGroup.add(vMesh);
@@ -1984,8 +1970,6 @@ if (bg3dCanvas && window.THREE) {
     vGroup.userData = { baseY: y, speed: 0.3 + Math.random() * 0.4, rotOffset: Math.random() * Math.PI };
     heroCluster.add(vGroup);
     floatingVoxels.push(vGroup);
-    addGlinter(vGroup, vMat, vEdges.material, new THREE.Vector3(s / 2, s / 2, s / 2), Math.max(1.7, s * 5.5), [6, 10]);
-    glinters[glinters.length - 1].followsStory = true;
   });
 
   // ══════════════════════════════════════════════════════════════
@@ -2396,6 +2380,8 @@ if (bg3dCanvas && window.THREE) {
   networkLinks.visible = false;
   heroCluster.add(networkLinks);
 
+  const flowWorldPos = new THREE.Vector3();
+
   const smoothstep = (t) => t * t * (3 - 2 * t);
   const lerpNum = (a, b, t) => a + (b - a) * t;
 
@@ -2582,33 +2568,18 @@ if (bg3dCanvas && window.THREE) {
     voxelMat.color.lerpColors(voxelColorRaw, voxelColorBuilt, built);
     voxelMat.emissive.lerpColors(voxelEmissiveRaw, voxelEmissiveBuilt, built);
     voxelMat.emissiveIntensity = 0.3 + built * 0.6;
-    // Glint: each piece shines briefly on its own random timer
-    const nowSec = performance.now() / 1000;
-    glinters.forEach((gl) => {
-      if (nowSec >= gl.next) {
-        gl.start = nowSec;
-        gl.next = nowSec + GLINT_DURATION + gl.gap[0] + Math.random() * gl.gap[1];
-      }
-      const k = (nowSec - gl.start) / GLINT_DURATION;
-      const g = k >= 0 && k <= 1 ? Math.pow(Math.sin(Math.PI * k), 2) : 0;
-      if (gl.followsStory) {
-        gl.mat.color.copy(voxelMat.color).lerp(SHINE_WHITE, g * 0.95);
-        gl.mat.opacity = voxelMat.opacity + (0.95 - voxelMat.opacity) * g;
-        gl.baseEmissive.copy(voxelMat.emissive);
-        gl.baseIntensity = voxelMat.emissiveIntensity;
-      } else if (g === 0 && !gl.shining) {
-        return;
-      }
-      gl.shining = g > 0;
-      gl.mat.emissive.copy(gl.baseEmissive).lerp(SHINE_BLUE, g);
-      gl.mat.emissiveIntensity = gl.baseIntensity + g * 2.4;
-      if (gl.line) gl.line.opacity = gl.baseLineOpacity + (1 - gl.baseLineOpacity) * g;
-      gl.sparkle.visible = g > 0.02;
-      gl.sparkle.material.opacity = g;
-      gl.sparkle.material.rotation = k * 0.9;
-      const sz = gl.sparkleSize * (0.35 + 0.65 * g);
-      gl.sparkle.scale.set(sz, sz, 1);
+    // Edge flow: measure the cluster along the flow direction (adapts to every
+    // formation and screen size), then advance the pulses.
+    const flowT = performance.now() / 1000;
+    let flowMin = Infinity, flowMax = -Infinity;
+    pieces.forEach((p) => {
+      const d = p.getWorldPosition(flowWorldPos).dot(FLOW_DIR);
+      if (d < flowMin) flowMin = d;
+      if (d > flowMax) flowMax = d;
     });
+    flowUniforms.uMin.value = flowMin;
+    flowUniforms.uSpan.value = Math.max(0.001, flowMax - flowMin);
+    flowUniforms.uTime.value = flowT;
 
     // Crystal: centre of every formation, smaller in the middle sections.
     // Keeps its designed tilt and only turns around its upright axis.
