@@ -5619,3 +5619,146 @@ img, video, canvas, svg {
     height: 160px !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   VISUAL REFRESH (Dec 2026): hero hierarchy, badge, nav, highlights
+   ══════════════════════════════════════════════════════════════ */
+
+/* Secondary hero button: glass outline so the primary CTA leads */
+.hero-actions .btn.btn-secondary-pill {
+  background: rgba(15, 23, 42, 0.35) !important;
+  border: 1px solid rgba(148, 197, 255, 0.35) !important;
+  color: #e2e8f0 !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.hero-actions .btn.btn-secondary-pill:hover {
+  background: rgba(56, 189, 248, 0.1) !important;
+  border-color: rgba(56, 189, 248, 0.7) !important;
+  color: #ffffff !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 10px 30px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+body.light-theme .hero-actions .btn.btn-secondary-pill {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-color: rgba(37, 99, 235, 0.35) !important;
+  color: #0f172a !important;
+}
+
+/* Primary hero button: soft breathing glow to draw the eye */
+.hero-actions .btn.btn-primary-pill {
+  animation: ctaGlow 3.2s ease-in-out infinite;
+}
+@keyframes ctaGlow {
+  0%, 100% { box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+  50%      { box-shadow: 0 10px 38px rgba(56, 189, 248, 0.6), 0 0 22px rgba(129, 140, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+}
+
+/* Badge: gradient hairline border, readable text */
+.hero-badge {
+  position: relative;
+  background: linear-gradient(rgba(10, 18, 40, 0.75), rgba(10, 18, 40, 0.75)) padding-box,
+              linear-gradient(90deg, rgba(56, 189, 248, 0.6), rgba(167, 139, 250, 0.6)) border-box;
+  border: 1px solid transparent;
+  padding: 0.45rem 1.1rem;
+}
+.badge-text {
+  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+body.light-theme .hero-badge {
+  background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)) padding-box,
+              linear-gradient(90deg, rgba(37, 99, 235, 0.5), rgba(124, 58, 237, 0.5)) border-box;
+}
+
+/* Headline: subtle depth on the white lines */
+.hero-title-line:not(.hero-title-highlight) {
+  text-shadow: 0 2px 30px rgba(96, 165, 250, 0.18);
+}
+body.light-theme .hero-title-line:not(.hero-title-highlight) {
+  text-shadow: none;
+}
+
+/* Hero highlights row */
+.hero-highlights {
+  list-style: none;
+  margin: clamp(1.4rem, 2.6vh, 2rem) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.hero-highlights li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+.hero-highlights li:hover {
+  color: #ffffff;
+  border-color: rgba(56, 189, 248, 0.45);
+  transform: translateY(-2px);
+}
+.hl-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #a78bfa);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+}
+body.light-theme .hero-highlights li {
+  color: #334155;
+  background: rgba(15, 23, 42, 0.03);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+/* Desktop nav: gradient underline on hover / active */
+@media (min-width: 993px) {
+  .nav-links a:not(.btn-nav-primary) {
+    position: relative;
+    padding: 0.35rem 0;
+  }
+  .nav-links a:not(.btn-nav-primary)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #38bdf8, #a78bfa);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .nav-links a:not(.btn-nav-primary):hover::after,
+  .nav-links a.active::after {
+    transform: scaleX(1);
+  }
+  .nav-links a:not(.btn-nav-primary):hover,
+  .nav-links a.active {
+    color: #ffffff;
+  }
+  body.light-theme .nav-links a:not(.btn-nav-primary):hover,
+  body.light-theme .nav-links a.active {
+    color: #0f172a;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-highlights li { font-size: 0.74rem; padding: 0.32rem 0.7rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-actions .btn.btn-primary-pill { animation: none; }
+}

@@ -2061,11 +2061,25 @@ if (bg3dCanvas && window.THREE) {
 
   particleGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
   particleGeo.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+  // Soft round glow sprite so particles render as circles, not hard squares
+  const dotCanvas = document.createElement('canvas');
+  dotCanvas.width = dotCanvas.height = 64;
+  const dotCtx = dotCanvas.getContext('2d');
+  const dotGrad = dotCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  dotGrad.addColorStop(0, 'rgba(255,255,255,1)');
+  dotGrad.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+  dotGrad.addColorStop(1, 'rgba(255,255,255,0)');
+  dotCtx.fillStyle = dotGrad;
+  dotCtx.fillRect(0, 0, 64, 64);
+  const dotTexture = new THREE.CanvasTexture(dotCanvas);
+
   const particleMat = new THREE.PointsMaterial({
-    size: 0.35,
+    size: 0.5,
+    map: dotTexture,
     vertexColors: true,
     transparent: true,
-    opacity: 0.65,
+    opacity: 0.7,
+    depthWrite: false,
     blending: THREE.AdditiveBlending
   });
   const particles = new THREE.Points(particleGeo, particleMat);
