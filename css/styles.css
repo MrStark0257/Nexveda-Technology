@@ -5933,7 +5933,7 @@ html .nv-reveal.nv-in {
 .process-grid .process-card.is-lit::before {
   background: #38bdf8;
   border-color: #bae6fd;
-  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.15), 0 0 18px rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12), 0 0 12px rgba(56, 189, 248, 0.55);
   transform: scale(1.15);
 }
 .process-grid .process-card .process-card-front {
@@ -5976,8 +5976,8 @@ body:not(.light-theme) .faq-item,
 body:not(.light-theme) .tpl-card,
 body:not(.light-theme) .tpl-details-section-card,
 body:not(.light-theme) .tpl-checkout-summary {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.34), rgba(10, 18, 38, 0.24)) !important;
-  border: 1px solid rgba(148, 197, 255, 0.17) !important;
+  background: linear-gradient(180deg, rgba(10, 16, 32, 0.52), rgba(6, 11, 26, 0.44)) !important;
+  border: 1px solid rgba(148, 197, 255, 0.13) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 12px 32px rgba(0, 0, 0, 0.22) !important;
 }
 
@@ -5987,9 +5987,9 @@ body:not(.light-theme) .stat-card:hover,
 body:not(.light-theme) .team-card:hover,
 body:not(.light-theme) .process-card-front:hover,
 body:not(.light-theme) .tpl-card:hover {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.46), rgba(10, 18, 38, 0.36)) !important;
+  background: linear-gradient(180deg, rgba(10, 16, 32, 0.62), rgba(6, 11, 26, 0.54)) !important;
   border-color: rgba(56, 189, 248, 0.55) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 30px rgba(37, 99, 235, 0.25) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 24px rgba(37, 99, 235, 0.14) !important;
 }
 
 /* lit process steps keep their blue edge */
@@ -6000,4 +6000,43 @@ body:not(.light-theme) .process-grid .process-card.is-lit .process-card-front {
 /* a touch of shadow keeps card text crisp over moving 3D shapes */
 body:not(.light-theme) :is(.service-card, .portfolio-card .card-body, .process-card-front, .process-card-back, .team-card, .faq-item, .values-card, .about-main-card, .stat-card) :is(h3, h4, p, li) {
   text-shadow: 0 1px 3px rgba(2, 6, 23, 0.65);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DEEPER, CALMER DARK THEME
+   Darker navy page, soft vignette at the screen edges, and quieter
+   glows. The two main buttons keep their full glow.
+   ══════════════════════════════════════════════════════════════ */
+body:not(.light-theme) {
+  background-color: #030713 !important;
+  background-image:
+    radial-gradient(ellipse 125% 105% at 50% 45%, transparent 48%, rgba(0, 2, 10, 0.6) 100%),
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(37, 99, 235, 0.17), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 55%, rgba(14, 165, 233, 0.06), transparent 75%),
+    radial-gradient(ellipse 80% 45% at 50% 100%, rgba(29, 78, 216, 0.15), transparent 70%),
+    linear-gradient(180deg, #030713 0%, #050b1c 40%, #071029 65%, #030713 100%) !important;
+  background-attachment: fixed !important;
+}
+
+/* secondary buttons: softer hover glow (main CTAs unchanged) */
+body:not(.light-theme) .btn:not(.btn-primary-pill):hover,
+body:not(.light-theme) .btn-drive-link:hover {
+  box-shadow: 0 10px 26px rgba(56, 189, 248, 0.32), 0 0 14px rgba(37, 99, 235, 0.25) !important;
+}
+
+/* back-to-top button: gentler pulse */
+body:not(.light-theme) .scroll-top { animation-name: nvScrollTopPulse; }
+@keyframes nvScrollTopPulse {
+  0% { box-shadow: 0 0 10px rgba(37, 99, 235, 0.3); }
+  100% { box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); }
+}
+
+/* founder photo halo */
+body:not(.light-theme) .founder-photo-img { box-shadow: 0 0 28px rgba(37, 99, 235, 0.28); }
+body:not(.light-theme) .founder-visual:hover .founder-photo-img { box-shadow: 0 0 36px rgba(56, 189, 248, 0.36); }
+
+/* form focus glow */
+body:not(.light-theme) .form-group input:focus,
+body:not(.light-theme) .form-group textarea:focus {
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25) !important;
 }

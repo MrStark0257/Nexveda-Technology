@@ -1757,6 +1757,61 @@ if (bg3dCanvas && window.THREE) {
   heroCluster.add(diamondGroup);
 
   // ══════════════════════════════════════════════════════════════
+  // GLINT: now and then a cube catches the light, shines and fades back.
+  // Each piece has its own random timer, so only one or two shine at once.
+  // ══════════════════════════════════════════════════════════════
+  const sparkleTexture = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const core = g.createRadialGradient(64, 64, 0, 64, 64, 22);
+    core.addColorStop(0, 'rgba(255,255,255,1)');
+    core.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = core;
+    g.fillRect(0, 0, 128, 128);
+    // four-point star rays
+    g.fillStyle = 'rgba(255,255,255,0.95)';
+    [[64, 4, 64, 124, 3.2], [4, 64, 124, 64, 3.2]].forEach(([x1, y1, x2, y2, w]) => {
+      const ray = g.createLinearGradient(x1, y1, x2, y2);
+      ray.addColorStop(0, 'rgba(255,255,255,0)');
+      ray.addColorStop(0.5, 'rgba(255,255,255,1)');
+      ray.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = ray;
+      if (x1 === x2) g.fillRect(64 - w / 2, 0, w, 128);
+      else g.fillRect(0, 64 - w / 2, 128, w);
+    });
+    return new THREE.CanvasTexture(c);
+  })();
+  const glinters = [];
+  const GLINT_DURATION = 0.9; // seconds
+  const SHINE_WHITE = new THREE.Color(0xffffff);
+  const SHINE_BLUE = new THREE.Color(0x7dd3fc);
+  // Register a piece: mat = its surface material, line = its edge lines,
+  // corner = where the sparkle pops, gap = [min, range] seconds between shines
+  function addGlinter(group, mat, line, corner, sparkleSize, gap) {
+    const sparkle = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: sparkleTexture,
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    }));
+    sparkle.position.copy(corner);
+    sparkle.visible = false;
+    group.add(sparkle);
+    glinters.push({
+      mat, line, sparkle, sparkleSize, gap,
+      baseEmissive: mat.emissive.clone(),
+      baseIntensity: mat.emissiveIntensity,
+      baseLineOpacity: line ? line.opacity : 0,
+      start: -100,
+      next: performance.now() / 1000 + 1 + Math.random() * (gap[0] + gap[1])
+    });
+  }
+
+  // ══════════════════════════════════════════════════════════════
   // POLISHED METALLIC GUNMETAL CHROME OPEN FRAME CUBES (Exact Reference Match)
   // ══════════════════════════════════════════════════════════════
   const matChrome = new THREE.MeshStandardMaterial({
@@ -1815,6 +1870,11 @@ if (bg3dCanvas && window.THREE) {
     );
     group.add(bevelLine);
 
+    // Own copy of the metal so this frame can catch the light on its own
+    const frameMat = matChrome.clone();
+    group.children.forEach((c) => { if (c.isMesh) c.material = frameMat; });
+    addGlinter(group, frameMat, bevelLine.material, new THREE.Vector3(half, half, half), 2.8, [7, 9]);
+
     return group;
   }
 
@@ -1866,6 +1926,7 @@ if (bg3dCanvas && window.THREE) {
   frostedCubeGroup.position.set(-2.4, -4.0, 2.0);
   frostedCubeGroup.rotation.copy(isoRot);
   heroCluster.add(frostedCubeGroup);
+  addGlinter(frostedCubeGroup, frostedCubeMat, frostedCubeWire.material, new THREE.Vector3(0.75, 0.75, 0.75), 2.6, [5, 7]);
 
   // ══════════════════════════════════════════════════════════════
   // FLOATING GLASS VOXELS / MICRO-CUBES (Isometric Diagonals)
@@ -1909,7 +1970,8 @@ if (bg3dCanvas && window.THREE) {
 
   voxelPositions.forEach(([x, y, z, s]) => {
     const vGeo = new THREE.BoxGeometry(s, s, s);
-    const vMesh = new THREE.Mesh(vGeo, voxelMat);
+    const vMat = voxelMat.clone(); // story colour is copied in each frame; lets one cube shine alone
+    const vMesh = new THREE.Mesh(vGeo, vMat);
     const vEdges = new THREE.LineSegments(
       new THREE.EdgesGeometry(vGeo),
       new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.60 })
@@ -1922,6 +1984,8 @@ if (bg3dCanvas && window.THREE) {
     vGroup.userData = { baseY: y, speed: 0.3 + Math.random() * 0.4, rotOffset: Math.random() * Math.PI };
     heroCluster.add(vGroup);
     floatingVoxels.push(vGroup);
+    addGlinter(vGroup, vMat, vEdges.material, new THREE.Vector3(s / 2, s / 2, s / 2), Math.max(1.7, s * 5.5), [6, 10]);
+    glinters[glinters.length - 1].followsStory = true;
   });
 
   // ══════════════════════════════════════════════════════════════
@@ -2518,6 +2582,33 @@ if (bg3dCanvas && window.THREE) {
     voxelMat.color.lerpColors(voxelColorRaw, voxelColorBuilt, built);
     voxelMat.emissive.lerpColors(voxelEmissiveRaw, voxelEmissiveBuilt, built);
     voxelMat.emissiveIntensity = 0.3 + built * 0.6;
+    // Glint: each piece shines briefly on its own random timer
+    const nowSec = performance.now() / 1000;
+    glinters.forEach((gl) => {
+      if (nowSec >= gl.next) {
+        gl.start = nowSec;
+        gl.next = nowSec + GLINT_DURATION + gl.gap[0] + Math.random() * gl.gap[1];
+      }
+      const k = (nowSec - gl.start) / GLINT_DURATION;
+      const g = k >= 0 && k <= 1 ? Math.pow(Math.sin(Math.PI * k), 2) : 0;
+      if (gl.followsStory) {
+        gl.mat.color.copy(voxelMat.color).lerp(SHINE_WHITE, g * 0.95);
+        gl.mat.opacity = voxelMat.opacity + (0.95 - voxelMat.opacity) * g;
+        gl.baseEmissive.copy(voxelMat.emissive);
+        gl.baseIntensity = voxelMat.emissiveIntensity;
+      } else if (g === 0 && !gl.shining) {
+        return;
+      }
+      gl.shining = g > 0;
+      gl.mat.emissive.copy(gl.baseEmissive).lerp(SHINE_BLUE, g);
+      gl.mat.emissiveIntensity = gl.baseIntensity + g * 2.4;
+      if (gl.line) gl.line.opacity = gl.baseLineOpacity + (1 - gl.baseLineOpacity) * g;
+      gl.sparkle.visible = g > 0.02;
+      gl.sparkle.material.opacity = g;
+      gl.sparkle.material.rotation = k * 0.9;
+      const sz = gl.sparkleSize * (0.35 + 0.65 * g);
+      gl.sparkle.scale.set(sz, sz, 1);
+    });
 
     // Crystal: centre of every formation, smaller in the middle sections.
     // Keeps its designed tilt and only turns around its upright axis.
