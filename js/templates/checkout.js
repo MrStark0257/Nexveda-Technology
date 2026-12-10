@@ -42,7 +42,7 @@
           <div class="tpl-empty-icon">◈</div>
           <h3>Template Not Found</h3>
           <p>Please select a template from the marketplace to continue.</p>
-          <a href="templates.html" class="tpl-reset-btn">← Back to Templates</a>
+          <a href="/templates/" class="tpl-reset-btn">← Back to Templates</a>
         </div>
       `;
       return;
@@ -50,14 +50,14 @@
 
     document.title = `Purchase ${tpl.name} — Nexveda Technology`;
     const catLabel = (typeof TEMPLATE_CATEGORIES !== 'undefined' && TEMPLATE_CATEGORIES[tpl.category]?.label) || tpl.category;
-    const detailsUrl = `template-details.html?slug=${encodeURIComponent(tpl.slug)}`;
-    const previewUrl = `template-preview.html?slug=${encodeURIComponent(tpl.slug)}`;
+    const detailsUrl = `/templates/details.html?slug=${encodeURIComponent(tpl.slug)}`;
+    const previewUrl = `/templates/preview.html?slug=${encodeURIComponent(tpl.slug)}`;
 
     mainEl.innerHTML = `
       <nav class="tpl-details-breadcrumb" aria-label="Breadcrumb">
         <a href="/">Home</a>
         <span>/</span>
-        <a href="templates.html">Templates</a>
+        <a href="/templates/">Templates</a>
         <span>/</span>
         <a href="${detailsUrl}">${escapeHtml(tpl.name)}</a>
         <span>/</span>

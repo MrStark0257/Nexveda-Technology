@@ -158,9 +158,9 @@
           .map((tech) => `<span class="tpl-tech-tag">${escapeHtml(tech)}</span>`)
           .join('');
 
-        const previewUrl = `template-preview.html?slug=${encodeURIComponent(tpl.slug)}`;
-        const detailsUrl = `template-details.html?slug=${encodeURIComponent(tpl.slug)}`;
-        const buyUrl = `template-checkout.html?slug=${encodeURIComponent(tpl.slug)}`;
+        const previewUrl = `/templates/preview.html?slug=${encodeURIComponent(tpl.slug)}`;
+        const detailsUrl = `/templates/details.html?slug=${encodeURIComponent(tpl.slug)}`;
+        const buyUrl = `/templates/checkout.html?slug=${encodeURIComponent(tpl.slug)}`;
 
         return `
           <article class="tpl-card" data-slug="${escapeHtml(tpl.slug)}">

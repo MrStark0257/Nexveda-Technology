@@ -40,7 +40,7 @@
           <div class="tpl-empty-icon">◈</div>
           <h3>Template Not Found</h3>
           <p>The template you requested does not exist or may have been moved.</p>
-          <a href="templates.html" class="tpl-reset-btn">← Back to Templates</a>
+          <a href="/templates/" class="tpl-reset-btn">← Back to Templates</a>
         </div>
       `;
       return;
@@ -72,14 +72,14 @@
       .map((p) => `<li>${escapeHtml(p)}</li>`)
       .join('');
 
-    const previewUrl = `template-preview.html?slug=${encodeURIComponent(tpl.slug)}`;
-    const buyUrl = `template-checkout.html?slug=${encodeURIComponent(tpl.slug)}`;
+    const previewUrl = `/templates/preview.html?slug=${encodeURIComponent(tpl.slug)}`;
+    const buyUrl = `/templates/checkout.html?slug=${encodeURIComponent(tpl.slug)}`;
 
     mainEl.innerHTML = `
       <nav class="tpl-details-breadcrumb" aria-label="Breadcrumb">
         <a href="/">Home</a>
         <span>/</span>
-        <a href="templates.html">Templates</a>
+        <a href="/templates/">Templates</a>
         <span>/</span>
         <span>${escapeHtml(tpl.name)}</span>
       </nav>

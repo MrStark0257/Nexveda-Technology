@@ -370,10 +370,6 @@ app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 const PUBLIC_STATIC_FILES = new Set([
   '/index.html',
   '/favicon.ico',
-  '/templates.html',
-  '/template-preview.html',
-  '/template-details.html',
-  '/template-checkout.html',
   '/robots.txt',
   '/sitemap.xml',
   '/site.webmanifest'
@@ -383,8 +379,20 @@ app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.get('/templates', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'templates.html'));
+app.get(['/templates', '/templates/', '/templates.html'], (_req, res) => {
+  res.sendFile(path.join(__dirname, 'templates', 'index.html'));
+});
+
+app.get('/template-preview.html', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'templates', 'preview.html'));
+});
+
+app.get('/template-details.html', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'templates', 'details.html'));
+});
+
+app.get('/template-checkout.html', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'templates', 'checkout.html'));
 });
 
 app.get(Array.from(PUBLIC_STATIC_FILES), (req, res) => {
@@ -396,6 +404,7 @@ const staticOpts = { dotfiles: 'deny', index: false, maxAge: '1h' };
 app.use('/css', express.static(path.join(__dirname, 'css'), staticOpts));
 app.use('/js', express.static(path.join(__dirname, 'js'), staticOpts));
 app.use('/legal', express.static(path.join(__dirname, 'legal'), staticOpts));
+app.use('/templates', express.static(path.join(__dirname, 'templates'), staticOpts));
 app.use('/images', express.static(path.join(__dirname, 'images'), staticOpts));
 app.use('/assets', express.static(path.join(__dirname, 'assets'), staticOpts));
 

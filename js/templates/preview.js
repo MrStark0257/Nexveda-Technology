@@ -230,13 +230,13 @@
 
     document.title = `${tpl.name} — Live Preview | Nexveda Technology`;
     if (titleEl) titleEl.textContent = tpl.name;
-    if (backBtn) backBtn.href = `template-details.html?slug=${encodeURIComponent(tpl.slug)}`;
+    if (backBtn) backBtn.href = `/templates/details.html?slug=${encodeURIComponent(tpl.slug)}`;
     if (buyBtn) {
       if (tpl.status === 'coming-soon') {
         buyBtn.textContent = 'Coming Soon';
-        buyBtn.href = `template-details.html?slug=${encodeURIComponent(tpl.slug)}`;
+        buyBtn.href = `/templates/details.html?slug=${encodeURIComponent(tpl.slug)}`;
       } else {
-        buyBtn.href = `template-checkout.html?slug=${encodeURIComponent(tpl.slug)}`;
+        buyBtn.href = `/templates/checkout.html?slug=${encodeURIComponent(tpl.slug)}`;
       }
     }
 
