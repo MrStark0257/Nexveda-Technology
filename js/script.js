@@ -7,6 +7,8 @@ const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouc
 
 // Smooth scroll for internal anchor links, offset for the fixed header
 document.addEventListener('click', (e) => {
+  // A link's own handler may already have taken the click (e.g. "View Case Study" opens a pop-up)
+  if (e.defaultPrevented) return;
   const anchor = e.target.closest('a[href^="#"]');
   if (!anchor) return;
   const href = anchor.getAttribute('href');
@@ -1167,6 +1169,16 @@ const caseStudiesData = {
     tech: ['React', 'Vite', 'JavaScript', 'Tailwind CSS', 'Interactive UI'],
     liveUrl: 'https://sanchitsharma217-arch.github.io/AuraVoyage/',
     repoUrl: 'https://github.com/sanchitsharma217-arch/AuraVoyage'
+  },
+  'ĀNGANAM Courtyard Kitchen': {
+    category: 'Restaurant & Hospitality',
+    title: 'ĀNGANAM — Heritage Indian Courtyard Kitchen',
+    image: 'images/anganam-preview.jpg',
+    description: 'A heritage Indian restaurant experience that brings regional kitchens together around one courtyard. Guests explore an 18-chapter regional menu in a page-turning menu book, build their own thali, discover regional spices in an interactive spice atlas, add dishes to a tray for online ordering, and reserve a table.',
+    metric: '🍛 Interactive Thali Composer, Page-Turning Menu Book & Spice Atlas',
+    tech: ['React', 'Vite', 'Tailwind CSS', 'Framer Motion'],
+    liveUrl: 'https://mrstark0257.github.io/ANGANAM/',
+    repoUrl: 'https://github.com/MrStark0257/ANGANAM'
   },
   'PayPulse Global': {
     category: 'Fintech & Payments',
