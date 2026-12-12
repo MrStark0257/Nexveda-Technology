@@ -44,8 +44,6 @@ const menuToggle = document.querySelector('.menu-toggle');
 const navLinks = document.querySelector('.nav-links');
 const progressBar = document.getElementById('scrollProgress');
 const scrollTopBtn = document.getElementById('scrollTop');
-const filterButtons = document.querySelectorAll('.filter-btn');
-const portfolioCards = document.querySelectorAll('.portfolio-card');
 const counters = document.querySelectorAll('[data-count]');
 const revealElements = document.querySelectorAll('.reveal');
 const contactForm = document.getElementById('contactForm');
@@ -372,49 +370,6 @@ if (scrollTopBtn) {
   });
 }
 
-filterButtons.forEach((button) => {
-  button.addEventListener('click', () => {
-    filterButtons.forEach((btn) => btn.classList.remove('active'));
-    button.classList.add('active');
-    const filter = button.dataset.filter;
-    document.querySelectorAll('.portfolio-card').forEach((card) => {
-      const role = card.dataset.designRole;
-      if (filter === 'all') {
-        // Show all standard cards and the master design card; hide sub design cards
-        card.style.display = role === 'sub' ? 'none' : '';
-      } else if (filter === 'design') {
-        // In design filter, hide the master card and reveal the 2 specialized cards
-        if (role === 'master') {
-          card.style.display = 'none';
-        } else if (role === 'sub') {
-          card.style.display = '';
-        } else {
-          card.style.display = 'none';
-        }
-      } else {
-        // Standard categories
-        card.style.display = card.dataset.category === filter ? '' : 'none';
-      }
-    });
-  });
-});
-
-// "Explore Work ↗" button on Master Branding Card triggers the Branding & Design filter tab
-document.querySelectorAll('.design-filter-trigger').forEach((btn) => {
-  btn.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const designBtn = document.querySelector('.filter-btn[data-filter="design"]');
-    if (designBtn) {
-      designBtn.click();
-      const portfolioGrid = document.querySelector('.portfolio-grid');
-      if (portfolioGrid) {
-        portfolioGrid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }
-  });
-});
-
 const animateCounter = (element) => {
   const target = Number(element.dataset.count);
   const duration = 1200;
@@ -463,7 +418,7 @@ document.querySelectorAll('.reveal, .section-heading, .portfolio-card, .service-
   const links = [...document.querySelectorAll('.nav-links a[href^="#"]:not(.btn-nav-primary)')];
   const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
   // Sections without their own menu link light up the closest related one
-  const alias = { founder: 'about', technologies: 'portfolio', faq: 'process' };
+  const alias = { founder: 'about', technologies: 'services', faq: 'process' };
   const setActive = (id) => {
     const link = byId.get(alias[id] || id);
     links.forEach((a) => a.classList.toggle('active', a === link));
@@ -482,7 +437,7 @@ document.querySelectorAll('.reveal, .section-heading, .portfolio-card, .service-
   if (!('IntersectionObserver' in window)) return;
 
   const selectors = [
-    '.section-heading', '.about-main-card', '.values-card', '.founder-visual',
+    '.section-heading', '.founder-visual',
     '.founder-content', '.service-card', '.portfolio-card', '.process-card',
     '.stat-card', '.team-card', '.testimonial-showcase', '.faq-item',
     '.contact-info-col', '.contact-form'
@@ -1067,7 +1022,7 @@ if (cursorDot && cursorRing) {
    ========================================================================== */
 if (!isTouchDevice && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   document.documentElement.classList.add('nv-spot-on');
-  const SPOT_CARDS = '.service-card, .portfolio-card, .team-card, .process-card';
+  const SPOT_CARDS = '.service-card, .portfolio-card, .team-card, .process-card, .nxa-name, .nxa-map-card, .nxa-why-card';
   let spotEvent = null;
   let spotFrame = 0;
 
@@ -1132,275 +1087,91 @@ if (!isTouchDevice && window.matchMedia('(hover: hover) and (pointer: fine)').ma
 })();
 
 /* ==========================================================================
-   PORTFOLIO CASE STUDY POP-UP MODAL LOGIC
+   ABOUT US
+   Dotted world map (drawn from rough continent outlines), scroll-in motion,
+   the NEX + VEDA name animation, counting facts and the principles rail.
    ========================================================================== */
-const caseModal = document.getElementById('caseModal');
-const caseModalOverlay = document.getElementById('caseModalOverlay');
-const caseModalClose = document.getElementById('caseModalClose');
-const caseModalContent = document.getElementById('caseModalContent');
+(() => {
+  const section = document.getElementById('about');
+  if (!section || !section.classList.contains('nxa')) return;
 
-const caseStudiesData = {
-  'VERDORA Botanical Living': {
-    category: 'E-Commerce & Botanical Living',
-    title: 'VERDORA — Premium Botanical Living Experience',
-    image: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80',
-    description: 'An editorial, nature-inspired e-commerce storefront crafted for rare botanical specimens, indoor/outdoor greenery, and architectural plant styling. Engineered with sub-second page transitions, dynamic inventory filtering, and an organic visual design system.',
-    metric: '🌿 100/100 Core Web Vitals & Sub-Second Page Response',
-    tech: ['React', 'Tailwind CSS', 'Vite', 'HTML5', 'Modern CSS Grid'],
-    liveUrl: 'https://sanchitsharma217-arch.github.io/verdora/',
-    repoUrl: 'https://github.com/sanchitsharma217-arch/verdora'
-  },
-  'HAVENIX Architecture Studio': {
-    category: 'Architecture & Spatial Design',
-    title: 'HAVENIX — International Architecture Studio',
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
-    description: 'An international architecture portfolio showcasing monolithic residential and civic structures. Features editorial typography, high-contrast imagery, smooth transitions, and a clean minimalist layout communicating spatial rigor.',
-    metric: '🏛️ Monolithic Editorial UX with 60fps Smooth Transitions',
-    tech: ['HTML5', 'Modern CSS', 'JavaScript', 'Responsive Grid'],
-    liveUrl: 'https://sanchitsharma217-arch.github.io/Havenix/',
-    repoUrl: 'https://github.com/sanchitsharma217-arch/Havenix'
-  },
-  'AuraVoyage Luxury Travel': {
-    category: 'Hospitality & Luxury Travel',
-    title: 'AuraVoyage — Luxury Tours & Fine Dining Booking',
-    image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80',
-    description: 'A bespoke luxury hospitality and travel portal offering curated world tours, 5-star resort reservations, reserved fine dining, and gourmet travel refreshment hampers with an intuitive interactive booking flow.',
-    metric: '✈️ Interactive Itinerary Planning & Sub-Second Booking Flows',
-    tech: ['React', 'Vite', 'JavaScript', 'Tailwind CSS', 'Interactive UI'],
-    liveUrl: 'https://sanchitsharma217-arch.github.io/AuraVoyage/',
-    repoUrl: 'https://github.com/sanchitsharma217-arch/AuraVoyage'
-  },
-  'ĀNGANAM Courtyard Kitchen': {
-    category: 'Restaurant & Hospitality',
-    title: 'ĀNGANAM — Heritage Indian Courtyard Kitchen',
-    image: 'images/anganam-preview.jpg',
-    description: 'A heritage Indian restaurant experience that brings regional kitchens together around one courtyard. Guests explore an 18-chapter regional menu in a page-turning menu book, build their own thali, discover regional spices in an interactive spice atlas, add dishes to a tray for online ordering, and reserve a table.',
-    metric: '🍛 Interactive Thali Composer, Page-Turning Menu Book & Spice Atlas',
-    tech: ['React', 'Vite', 'Tailwind CSS', 'Framer Motion'],
-    liveUrl: 'https://mrstark0257.github.io/ANGANAM/',
-    repoUrl: 'https://github.com/MrStark0257/ANGANAM'
-  },
-  'PayPulse Global': {
-    category: 'Fintech & Payments',
-    title: 'PayPulse Global Enterprise Gateway',
-    image: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=900&q=80',
-    description: 'PayPulse is a next-generation multi-currency payment platform engineered for cross-border SaaS companies. We architected a microservices backend capable of handling 50k+ transactions per minute with sub-50ms gateway latency.',
-    metric: '⚡ 4.2x Faster Checkout Velocity & 99.99% Gateway Uptime',
-    tech: ['React', 'TypeScript', 'Node.js', 'Express', 'Redis', 'PostgreSQL', 'Stripe API']
-  },
-  'NEXUS FLOW PRO Algo System': {
-    category: 'Fintech & Quantitative Trading',
-    title: 'NEXUS FLOW PRO — Algorithmic Execution System',
-    image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80',
-    description: 'An institutional-grade algorithmic execution engine engineered in Pine Script v6. Eliminates common market traps through multi-timeframe trend alignment (200 EMA Macro filter + HTF confirmation), mathematical anti-chop detection (ADX, Choppiness Index, Market Efficiency Ratio), persistent dynamic S/R barriers, and zero-delay automated JSON webhooks for bot execution.',
-    metric: '🛡️ Anti-Chop Guard, Dynamic S/R Barriers & Real-Time JSON Webhooks',
-    tech: ['Pine Script v6', 'TradingView Engine', 'JSON Webhooks', 'Risk & Break-Even Engine', 'Quant Logic']
-  },
-  'Branding, 3D Ads & UI Design Systems': {
-    category: 'Branding & Design Systems',
-    title: 'Branding, 3D Ads & UI Design Systems',
-    image: 'images/wanderly-travel-ui-system.jpg',
-    gallery: [
-      { src: 'images/sneaker-commercial-ad.jpg', title: 'FAST & WILD — Sneaker 3D Typography Commercial Ad (Photoshop)' },
-      { src: 'images/wanderly-travel-ui-system.jpg', title: 'WANDERLY — Travel & Adventure Platform Brand & Editorial UI (Figma)' },
-      { src: 'images/allo-jute-bag-infographic.jpg', title: 'Allo Kitchenware — Eco Jute Bag Feature Infographic (Amazon A+)' },
-      { src: 'images/aurora-drive-brand-system.jpg', title: 'AURORA DRIVE — Luxury Automotive Brand Identity & Fleet UI (Figma)' }
-    ],
-    description: 'An expansive creative showcase combining high-energy 3D commercial advertising, Amazon A+ e-commerce marketing infographics, and full-scale Figma web design systems engineered with comprehensive typography scales, color tokens, and responsive UI components.',
-    metric: '🎨 Dual-Discipline: High-Impact 3D Product Ads + Scalable Figma Design Systems',
-    tech: ['Adobe Photoshop', 'Figma', '3D Typography', 'Amazon A+ Layouts', 'Brand Guidelines', 'Design Tokens']
-  },
-  'Commercial Product Ads & D2C Creatives': {
-    category: 'Commercial Art & D2C Graphics',
-    title: 'Commercial 3D Product Campaigns & Marketplace Infographics',
-    image: 'images/sneaker-commercial-ad.jpg',
-    gallery: [
-      { src: 'images/sneaker-commercial-ad.jpg', title: 'FAST & WILD — Sneaker 3D Kinetic Typography Action Ad' },
-      { src: 'images/allo-jute-bag-infographic.jpg', title: 'Allo Kitchenware — Eco Jute Bag Feature Callouts (Amazon A+)' }
-    ],
-    description: 'Commercial art direction tailored for high-conversion retail advertising. Features kinetic 3D typography for athletic footwear ("FAST & WILD") with explosive spatial composition, alongside a clean Amazon A+ marketplace infographic for Allo Kitchenware highlighting bottle holders, insulated lining, and organic jute textures.',
-    metric: '🚀 High-Impact Visual Hierarchy & E-Commerce Conversion Optimization',
-    tech: ['Adobe Photoshop', '3D Typography', 'Photo Manipulation', 'Amazon A+ Content', 'Product Retouching', 'Visual Hierarchy']
-  },
-  'AURORA & WANDERLY — Brand Systems & Web UI': {
-    category: 'Web Graphic Design & Brand Systems',
-    title: 'AURORA DRIVE & WANDERLY — Comprehensive Brand & UI Systems',
-    image: 'images/aurora-drive-brand-system.jpg',
-    gallery: [
-      { src: 'images/aurora-drive-brand-system.jpg', title: 'AURORA DRIVE — Luxury Car Rental Brand Identity & Desktop/Mobile UI' },
-      { src: 'images/wanderly-travel-ui-system.jpg', title: 'WANDERLY — Travel & Adventure Platform Brand Identity & Editorial UI' }
-    ],
-    description: 'Two flagship Figma design systems crafted with bespoke brand identities. AURORA DRIVE establishes a luxury automotive aesthetic with champagne gold palettes, Playfair typography, fleet cards, and mobile booking flows. WANDERLY crafts a human, vibrant travel discovery experience with ocean teal accents, torn paper textures, compass motifs, and modular travel itinerary components.',
-    metric: '💎 Complete Multi-Device UI Kits, Design Tokens & Brand Style Guides',
-    tech: ['Figma', 'UI/UX Design', 'Design Systems', 'Typography Hierarchies', 'Color Token Systems', 'Mobile Prototyping']
-  },
-  'Apex Vision Brand Identity': {
-    category: 'Branding & Design System',
-    title: 'Apex Vision Vector Brand System',
-    image: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=900&q=80',
-    description: 'Comprehensive visual branding package including scalable vector icon sets, dark/light design system guidelines, typography scales, and promotional media kit.',
-    metric: '🎨 Complete Design System Token Guidelines',
-    tech: ['Figma', 'Illustrator', 'Design Tokens', 'CSS Variables']
-  },
-  'Veloce Fintech Portal': {
-    category: 'Fintech & Trading',
-    title: 'Veloce High-Frequency Trading Interface',
-    image: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=900&q=80',
-    description: 'High-speed web dashboard for financial traders featuring real-time candle charts, order book feeds, and sub-millisecond websocket updates.',
-    metric: '📈 99.99% Live Service Uptime',
-    tech: ['React', 'TypeScript', 'WebSockets', 'Canvas API']
+  // World map: dots on a 3° grid inside simplified continent outlines.
+  // Map space: x = longitude + 180, y = 76 - latitude (viewBox 360 x 132).
+  const land = document.getElementById('nxaLand');
+  if (land) {
+    const continents = [
+      [[-168,66],[-162,70],[-140,70],[-125,72],[-95,72],[-80,73],[-62,66],[-55,52],[-66,45],[-70,41],[-76,35],[-81,31],[-80,25],[-83,29],[-90,30],[-97,27],[-97,22],[-92,18],[-87,21],[-83,15],[-78,8],[-80,7],[-86,12],[-92,15],[-105,20],[-110,23],[-115,30],[-118,34],[-124,40],[-124,48],[-133,57],[-150,60],[-165,60]],
+      [[-55,60],[-43,60],[-20,70],[-20,76],[-60,76],[-70,76],[-55,68]],
+      [[-80,8],[-72,12],[-60,10],[-50,0],[-35,-5],[-38,-13],[-40,-22],[-48,-26],[-58,-35],[-63,-40],[-66,-46],[-68,-53],[-73,-50],[-75,-40],[-72,-30],[-71,-18],[-76,-14],[-81,-5],[-80,0]],
+      [[-10,36],[-9,43],[-2,44],[-5,48],[2,51],[5,53],[8,57],[5,62],[12,66],[18,70],[28,71],[40,67],[45,68],[60,68],[60,55],[50,45],[40,42],[28,41],[26,38],[22,37],[20,40],[16,38],[12,44],[8,44],[3,43],[-1,37]],
+      [[-6,50],[2,51],[0,54],[-2,57],[-5,58],[-6,56],[-5,54],[-3,52]],
+      [[-17,21],[-16,13],[-12,6],[-5,5],[3,6],[9,4],[10,-2],[12,-6],[14,-12],[12,-17],[15,-27],[18,-34],[25,-34],[32,-29],[36,-20],[40,-15],[40,-10],[39,-4],[42,2],[51,11],[44,11],[38,18],[33,28],[30,31],[20,32],[11,33],[10,37],[0,36],[-6,35],[-10,30],[-14,26]],
+      [[44,-25],[47,-25],[50,-15],[48,-13]],
+      [[28,41],[36,37],[36,32],[35,28],[39,21],[43,13],[52,17],[58,22],[56,26],[60,25],[66,25],[68,23],[72,21],[73,16],[77,8],[80,13],[80,16],[87,21],[92,22],[94,17],[98,16],[98,8],[101,3],[104,1],[103,10],[107,11],[109,15],[106,20],[110,21],[117,24],[122,30],[121,32],[118,38],[122,40],[126,38],[129,35],[129,41],[135,43],[141,48],[141,53],[136,55],[143,59],[155,59],[163,62],[170,60],[180,65],[180,70],[160,71],[140,72],[113,74],[100,76],[80,73],[68,72],[60,68],[45,68],[40,67],[42,60],[50,50],[54,42],[50,44],[47,42],[40,42]],
+      [[130,31],[135,34],[140,36],[142,40],[141,45],[145,44],[140,41],[137,37],[132,34]],
+      [[95,5],[98,4],[106,-6],[102,-4]],
+      [[109,1],[117,7],[119,1],[116,-4],[110,-3]],
+      [[131,-1],[141,-3],[150,-10],[141,-9],[137,-5]],
+      [[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-25],[150,-37],[141,-38],[135,-35],[129,-32],[115,-34]],
+      [[172,-34],[178,-38],[174,-42],[167,-46],[171,-44]]
+    ].map((poly) => poly.map(([lon, lat]) => [lon + 180, 76 - lat]));
+    const inside = (x, y, poly) => {
+      let hit = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, yi] = poly[i], [xj, yj] = poly[j];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit;
+      }
+      return hit;
+    };
+    let d = '';
+    for (let y = 1.5; y < 132; y += 3) {
+      for (let x = 1.5; x < 360; x += 3) {
+        if (continents.some((p) => inside(x, y, p))) d += `M${x} ${y}h0`;
+      }
+    }
+    land.setAttribute('d', d);
   }
-};
 
-function openCaseStudy(title) {
-  const data = caseStudiesData[title] || {
-    category: 'Featured Work',
-    title: title,
-    image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80',
-    description: 'A custom high-performance web development project built by Nexveda Technologies.',
-    metric: '⭐ 100/100 Core Web Vitals & Premium Glass UI',
-    tech: ['React', 'Node.js', 'HTML5', 'CSS3']
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('nxa-anim');
+
+  // Stagger cards that sit side by side
+  section.querySelectorAll('.nxa-why-card, .nxa-step').forEach((el) => {
+    const idx = [...el.parentElement.children].indexOf(el);
+    el.style.setProperty('--nxa-d', `${idx * 120}ms`);
+  });
+
+  const countUp = (el) => {
+    const to = Number(el.dataset.nxaCount);
+    const from = Number(el.dataset.nxaFrom || 0);
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min((now - start) / 1400, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(from + (to - from) * eased);
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    el.textContent = from;
+    requestAnimationFrame(tick);
   };
 
-  const techChips = data.tech.map((t) => `<span class="modal-chip modal-chip-design">${t}</span>`).join(' ');
-
-  let mediaHtml = '';
-  if (data.gallery && data.gallery.length > 0) {
-    mediaHtml = `
-      <div class="case-media-gallery">
-        <div class="gallery-main-view">
-          <img id="galleryMainImg" src="${data.gallery[0].src}" alt="${data.gallery[0].title}" />
-          <div class="gallery-caption" id="galleryCaption">${data.gallery[0].title}</div>
-        </div>
-        ${data.gallery.length > 1 ? `
-          <div class="gallery-thumbnails">
-            ${data.gallery.map((item, idx) => `
-              <button type="button" class="gallery-thumb-btn ${idx === 0 ? 'active' : ''}" data-src="${item.src}" data-caption="${item.title}" title="${item.title}">
-                <img src="${item.src}" alt="${item.title}" />
-                <span class="thumb-index">#${idx + 1}</span>
-              </button>
-            `).join('')}
-          </div>
-        ` : ''}
-      </div>
-    `;
-  } else {
-    mediaHtml = `
-      <div class="case-media">
-        <img src="${data.image}" alt="${data.title}" />
-      </div>
-    `;
-  }
-
-  if (caseModalContent) {
-    caseModalContent.innerHTML = `
-      <div class="case-modal-inner">
-        <span class="summary-badge">${data.category}</span>
-        <h2>${data.title}</h2>
-        <div class="case-modal-grid">
-          ${mediaHtml}
-          <div class="case-details">
-            <p>${data.description}</p>
-            <div class="case-meta">
-              <div class="meta-block">
-                <strong>Impact &amp; Key Metric:</strong>
-                <span>${data.metric}</span>
-              </div>
-              <div class="meta-block">
-                <strong>Technologies Used:</strong>
-                <div class="tech-chips-row">${techChips}</div>
-              </div>
-            </div>
-            <div class="case-actions" style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem;">
-              ${data.liveUrl ? `
-                <a href="${data.liveUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary-pill" style="border-color: rgba(16, 185, 129, 0.4); color: #34d399;">
-                  <span>Launch Live Demo ↗</span>
-                </a>
-              ` : ''}
-              ${data.repoUrl ? `
-                <a href="${data.repoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary-pill" style="border-color: rgba(56, 189, 248, 0.3);">
-                  <span>GitHub Repo ↗</span>
-                </a>
-              ` : ''}
-              <a href="#contact" class="btn btn-primary-pill case-inquire-btn">
-                <span>Inquire About Similar Build</span>
-                <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const inquireBtn = caseModalContent.querySelector('.case-inquire-btn');
-    if (inquireBtn) {
-      inquireBtn.addEventListener('click', closeCaseModal);
-    }
-
-    // Bind gallery thumbnail switching
-    caseModalContent.querySelectorAll('.gallery-thumb-btn').forEach((thumb) => {
-      thumb.addEventListener('click', () => {
-        caseModalContent.querySelectorAll('.gallery-thumb-btn').forEach((b) => b.classList.remove('active'));
-        thumb.classList.add('active');
-        const mainImg = caseModalContent.querySelector('#galleryMainImg');
-        const caption = caseModalContent.querySelector('#galleryCaption');
-        if (mainImg) {
-          mainImg.style.opacity = '0.3';
-          mainImg.src = thumb.dataset.src;
-          mainImg.onload = () => { mainImg.style.opacity = '1'; };
-        }
-        if (caption) {
-          caption.textContent = thumb.dataset.caption;
-        }
-      });
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      io.unobserve(el);
+      if (el.classList.contains('nxa-up')) {
+        el.classList.add('is-in');
+        // Hand the element back to its own hover transitions afterwards
+        setTimeout(() => el.classList.remove('nxa-up', 'is-in'), 1600);
+      }
+      if (el.matches('.nxa-name, .nxa-map-card, .nxa-steps')) el.classList.add('is-live');
+      if (el.classList.contains('nxa-facts')) el.querySelectorAll('[data-nxa-count]').forEach(countUp);
     });
-  }
+  }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
 
-  if (caseModal) {
-    caseModal.classList.add('active');
-    caseModal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
-}
-
-function closeCaseModal() {
-  if (caseModal) {
-    caseModal.classList.remove('active');
-    caseModal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-  }
-}
-
-// Bind case study links
-document.querySelectorAll('.portfolio-card .btn-link').forEach((link) => {
-  link.addEventListener('click', (e) => {
-    e.preventDefault();
-    const cardTitle = link.closest('.portfolio-card')?.querySelector('h3')?.textContent?.trim();
-    if (cardTitle) {
-      openCaseStudy(cardTitle);
-    }
-  });
-});
-
-// Also allow clicking directly on the image holder to open case study
-document.querySelectorAll('.portfolio-card .portfolio-img-holder').forEach((holder) => {
-  holder.style.cursor = 'pointer';
-  holder.addEventListener('click', (e) => {
-    if (e.target.closest('.design-filter-trigger')) return;
-    const cardTitle = holder.closest('.portfolio-card')?.querySelector('h3')?.textContent?.trim();
-    if (cardTitle) {
-      openCaseStudy(cardTitle);
-    }
-  });
-});
-
-if (caseModalOverlay) caseModalOverlay.addEventListener('click', closeCaseModal);
-if (caseModalClose) caseModalClose.addEventListener('click', closeCaseModal);
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && caseModal && caseModal.classList.contains('active')) {
-    closeCaseModal();
-  }
-});
+  section.querySelectorAll('.nxa-up, .nxa-steps').forEach((el) => io.observe(el));
+})();
 
 /* ==========================================================================
    INTERACTIVE GLOBAL CONSTELLATION MESH CANVAS BACKGROUND
@@ -2179,6 +1950,8 @@ if (bg3dCanvas && window.THREE) {
     contact:  ["Let's Talk", 'Start', '24h Reply', 'Email', 'WhatsApp', 'Launch', 'Hello', 'Build', 'Ship', 'Grow', 'Scale', 'Together', 'Ideas', 'Go Live']
   };
   const CHAPTERS = ['hero', 'services', 'work', 'tools', 'process', 'contact'];
+  // Order the faces turn in while scrolling (Work now has its own page)
+  const CHAPTER_ORDER = ['hero', 'services', 'tools', 'process', 'contact'];
   // Face index in BoxGeometry order [+x, -x, +y, -y, +z, -z] for each chapter
   const CHAPTER_FACE = { hero: 4, services: 0, work: 5, tools: 1, process: 2, contact: 3 };
   // Rotation that turns each face toward the camera (+z), text upright
@@ -2398,7 +2171,7 @@ if (bg3dCanvas && window.THREE) {
   const lerpNum = (a, b, t) => a + (b - a) * t;
 
   let journeyKeys = [];
-  let chapterKeys = [0, 0.3, 0.48, 0.62, 0.7, 0.9];
+  let chapterKeys = [0, 0.3, 0.62, 0.7, 0.9];
   let maxScroll = 1;
   let heroScale = heroCluster.scale.x;
   let heroZ = heroCluster.position.z;
@@ -2426,7 +2199,6 @@ if (bg3dCanvas && window.THREE) {
       { p: sectionProgress('about', 0.08),      x: -16 * side, y: 1,  z: -4,  s: 0.9,  rot: 0.8,     form: 0.55, op: 0.5  },
       { p: sectionProgress('team', 0.2),        x: -15 * side, y: 0,  z: -4,  s: 1.0,  rot: 1.2,     form: 0.85, op: 0.46 },
       { p: sectionProgress('services', 0.3),    x: 14 * side,  y: 2,  z: -4,  s: 1.3,  rot: 1.8,     form: 1,    op: 0.5  },
-      { p: sectionProgress('portfolio', 0.48),  x: 0,          y: 0,  z: -4,  s: 1.55, rot: PI,      form: 2,    op: 0.46 },
       { p: sectionProgress('technologies', 0.62), x: 0,        y: 7,  z: -4,  s: 1.3,  rot: PI,      form: 2.6,  op: 0.45 },
       { p: sectionProgress('process', 0.7),     x: 0,          y: 5,  z: -4,  s: 1.5,  rot: PI,      form: 3,    op: 0.5  },
       { p: sectionProgress('faq', 0.8),         x: 22 * side,  y: 0,  z: -4,  s: 1.1,  rot: 1.5 * PI, form: 3.5, op: 0.42 },
@@ -2436,14 +2208,13 @@ if (bg3dCanvas && window.THREE) {
     chapterKeys = [
       0,
       sectionProgress('services', 0.3),
-      sectionProgress('portfolio', 0.48),
       sectionProgress('technologies', 0.62),
       sectionProgress('process', 0.7),
       sectionProgress('contact', 0.9)
     ];
   }
 
-  // Chapter position as a number (0 hero … 5 contact). Each flip happens in the
+  // Chapter position as a number (0 hero … 4 contact). Each flip happens in the
   // last stretch before a section arrives, so a face stays readable all through it.
   function chapterAt(p) {
     for (let k = 0; k < chapterKeys.length - 1; k++) {
@@ -2542,10 +2313,10 @@ if (bg3dCanvas && window.THREE) {
 
     // Which chapter face the label boxes should show
     const chapter = chapterAt(scrollSmooth);
-    const cIndex = Math.min(Math.floor(chapter), CHAPTERS.length - 2);
+    const cIndex = Math.min(Math.floor(chapter), CHAPTER_ORDER.length - 2);
     const cT = chapter - cIndex;
-    faceQuat.copy(FACE_QUATS[CHAPTER_FACE[CHAPTERS[cIndex]]])
-      .slerp(FACE_QUATS[CHAPTER_FACE[CHAPTERS[cIndex + 1]]], cT);
+    faceQuat.copy(FACE_QUATS[CHAPTER_FACE[CHAPTER_ORDER[cIndex]]])
+      .slerp(FACE_QUATS[CHAPTER_FACE[CHAPTER_ORDER[cIndex + 1]]], cT);
     heroCluster.updateMatrixWorld();
     clusterInv.copy(heroCluster.quaternion).invert();
 

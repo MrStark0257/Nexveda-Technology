@@ -160,7 +160,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <link rel="stylesheet" href="css/styles.css?v=15" />
+    <link rel="stylesheet" href="css/styles.css?v=17" />
   </head>
   <body>
     <div class="custom-cursor-dot" id="cursorDot"></div>
@@ -178,7 +178,7 @@
         <div class="nav-links" id="navLinks">
           <a href="#about">About</a>
           <a href="#services">Services</a>
-          <a href="#portfolio">Work</a>
+          <a href="/work/">Work</a>
           <a href="/templates/">Templates</a>
           <a href="#team">Team</a>
           <a href="#process">Process</a>
@@ -219,7 +219,7 @@
               </h1>
 
               <p class="hero-description">
-                Nexveda Technologies partners with high-growth startups and global enterprises across North America, Europe, and Asia to design, architect, and scale mission-critical web applications, cloud platforms, and enterprise digital solutions.
+                Nexveda Technologies helps startups and growing businesses worldwide design, build, and scale fast, secure web applications, cloud platforms, and digital solutions.
               </p>
 
               <div class="hero-actions">
@@ -230,7 +230,7 @@
                     <polyline points="12 5 19 12 12 19"></polyline>
                   </svg>
                 </a>
-                <a href="#portfolio" class="btn btn-secondary-pill">
+                <a href="/work/" class="btn btn-secondary-pill">
                   <span>Explore Case Studies</span>
                   <svg class="btn-icon-sec" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="9 18 15 12 9 6"></polyline>
@@ -256,79 +256,141 @@
         </div>
       </section>
 
-      <section class="section" id="about">
+      <section class="section nxa" id="about">
         <div class="container">
-          <div class="section-heading reveal">
-            <span class="eyebrow">OUR PHILOSOPHY</span>
-            <h2>Crafting Digital Products That Stand Out</h2>
-            <p>We combine strategic design, modern engineering, and brand storytelling to build web experiences that convert.</p>
-          </div>
 
-          <div class="about-grid">
-            <div class="glass-card about-main-card reveal">
-              <div class="about-card-badge">NEXT-GEN DIGITAL STUDIO</div>
-              <h3>Engineering speed, credibility, and measurable growth for modern brands.</h3>
-              <p>
-                Nexveda Technologies is a full-service web development studio specializing in custom web applications, high-converting marketing sites, UI/UX systems, and scalable API platforms.
+          <!-- Intro + the meaning of the name -->
+          <div class="nxa-intro">
+            <div class="nxa-intro-text nxa-up">
+              <span class="eyebrow">About Us</span>
+              <h2 class="nxa-title">A small studio from <span class="nxa-hl">Surat</span>, building websites <span class="nxa-hl">from scratch</span> since 2024.</h2>
+              <p class="nxa-lead">
+                Nexveda Technology is a web design and development studio based in Surat, Gujarat.
+                We started in 2024 with a simple goal: to give businesses a website built around
+                how they actually work, not a template made to fit everyone.
               </p>
-              <p>
-                Our mission is to help ambitious startups and established companies outperform their competitors with fast, secure, and visually stunning digital products.
-              </p>
-
-              <div class="about-features-row">
-                <div class="about-feat-item">
-                  <span class="feat-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                    </svg>
-                  </span>
-                  <div>
-                    <strong>100% Custom Code</strong>
-                    <span>Zero bloated templates or slow page speeds</span>
-                  </div>
-                </div>
-                <div class="about-feat-item">
-                  <span class="feat-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <circle cx="12" cy="12" r="6"></circle>
-                      <circle cx="12" cy="12" r="2"></circle>
-                    </svg>
-                  </span>
-                  <div>
-                    <strong>Conversion Driven</strong>
-                    <span>Designed to turn visitors into loyal clients</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="glass-card values-card reveal">
-              <h3>Core Principles</h3>
-              <ul class="value-list">
-                <li>
-                  <div class="val-num">01</div>
-                  <div>
-                    <strong>Quality-First Craftsmanship</strong>
-                    <span>Clean architecture, high accessibility, and rock-solid code.</span>
-                  </div>
-                </li>
-                <li>
-                  <div class="val-num">02</div>
-                  <div>
-                    <strong>Transparent Velocity</strong>
-                    <span>Weekly updates, direct communication, and on-time launches.</span>
-                  </div>
-                </li>
-                <li>
-                  <div class="val-num">03</div>
-                  <div>
-                    <strong>Measurable Growth</strong>
-                    <span>Focusing on speed, SEO rankings, and conversion rates.</span>
-                  </div>
-                </li>
+              <ul class="nxa-tags" aria-label="What we build">
+                <li>Business Websites</li><li>Web Apps</li><li>E-Commerce</li><li>Landing Pages</li>
               </ul>
             </div>
+
+            <div class="nxa-name glass-card nxa-up" aria-label="The meaning of the name Nexveda">
+              <img class="nxa-name-mark" src="images/nv-mark.png" alt="" width="480" height="260" loading="lazy" decoding="async" />
+              <span class="nxa-name-label">The name</span>
+              <div class="nxa-word" aria-hidden="true"><span class="nxa-nex">NEX</span><span class="nxa-veda">VEDA</span></div>
+              <div class="nxa-parts">
+                <div class="nxa-part">
+                  <strong>Next</strong>
+                  <span>The future of technology</span>
+                </div>
+                <span class="nxa-plus" aria-hidden="true">+</span>
+                <div class="nxa-part">
+                  <strong>Veda</strong>
+                  <span>The Sanskrit word for knowledge</span>
+                </div>
+              </div>
+              <p class="nxa-name-line">Our name stands for building tomorrow's web with deep technical knowledge.</p>
+            </div>
+          </div>
+
+          <!-- Facts -->
+          <div class="nxa-facts glass-card nxa-up">
+            <div class="nxa-fact"><strong data-nxa-count="2024" data-nxa-from="2016">2024</strong><span>Founded in Surat</span></div>
+            <div class="nxa-fact"><strong data-nxa-count="2">2</strong><span>Founders, hands-on in every project</span></div>
+            <div class="nxa-fact"><strong>2–4 weeks</strong><span>Typical business website launch</span></div>
+            <div class="nxa-fact"><strong data-nxa-count="3">3</strong><span>Continents we serve</span></div>
+          </div>
+
+          <!-- Map + why us -->
+          <div class="nxa-world">
+            <div class="nxa-map-card glass-card nxa-up">
+              <div class="nxa-map-head">
+                <span class="nxa-card-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                </span>
+                <div>
+                  <h3>From Surat to the world</h3>
+                  <p>We work remotely with clients across North America, Europe and Asia, and reply to every enquiry within 24 hours.</p>
+                </div>
+              </div>
+              <svg class="nxa-map" viewBox="0 0 360 132" role="img" aria-label="World map: Nexveda is based in Surat, India and works with clients in North America, Europe and Asia">
+                <path class="nxa-land" id="nxaLand" d=""></path>
+                <g class="nxa-routes">
+                  <path id="nxaRouteNA" class="nxa-route" pathLength="100" d="M252.8 54.8 Q 165 -12 85 36"></path>
+                  <path id="nxaRouteEU" class="nxa-route" pathLength="100" d="M252.8 54.8 Q 222 10 190 26"></path>
+                  <path id="nxaRouteAS" class="nxa-route" pathLength="100" d="M252.8 54.8 Q 276 30 295 44"></path>
+                </g>
+                <g class="nxa-packets" aria-hidden="true">
+                  <circle r="1.6"><animateMotion dur="3.6s" repeatCount="indefinite" begin="0.4s"><mpath href="#nxaRouteNA"></mpath></animateMotion></circle>
+                  <circle r="1.6"><animateMotion dur="2.8s" repeatCount="indefinite" begin="1.1s"><mpath href="#nxaRouteEU"></mpath></animateMotion></circle>
+                  <circle r="1.6"><animateMotion dur="2.4s" repeatCount="indefinite" begin="1.8s"><mpath href="#nxaRouteAS"></mpath></animateMotion></circle>
+                </g>
+                <g class="nxa-ends">
+                  <circle cx="85" cy="36" r="2"></circle><text x="85" y="46">North America</text>
+                  <circle cx="190" cy="26" r="2"></circle><text x="190" y="19">Europe</text>
+                  <circle cx="295" cy="44" r="2"></circle><text x="295" y="54">Asia</text>
+                </g>
+                <g class="nxa-home">
+                  <circle class="nxa-pulse" cx="252.8" cy="54.8" r="3"></circle>
+                  <circle class="nxa-pulse nxa-pulse-2" cx="252.8" cy="54.8" r="3"></circle>
+                  <circle class="nxa-dot" cx="252.8" cy="54.8" r="2.6"></circle>
+                  <text x="252.8" y="67">Surat</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="nxa-why">
+              <article class="nxa-why-card glass-card nxa-up">
+                <span class="nxa-card-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </span>
+                <div>
+                  <h3>You talk to the builders</h3>
+                  <p>We are a two-person team. Meet Pavagadhi, Founder &amp; Lead Architect, leads development. Sanchit Sharma, Co-Founder &amp; Creative Director, leads design. No middlemen, no handoffs.</p>
+                </div>
+              </article>
+              <article class="nxa-why-card glass-card nxa-up">
+                <span class="nxa-card-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                </span>
+                <div>
+                  <h3>100% custom code</h3>
+                  <p>Business websites, web apps, e-commerce stores and landing pages, each built from scratch to load fast, stay secure and turn visitors into customers.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Core principles -->
+          <div class="nxa-principles">
+            <h3 class="nxa-sub nxa-up">Core Principles</h3>
+            <ol class="nxa-steps">
+              <li class="nxa-step nxa-up">
+                <span class="nxa-step-num">01</span>
+                <strong>Quality-First Craftsmanship</strong>
+                <span>Clean architecture, high accessibility, and rock-solid code.</span>
+              </li>
+              <li class="nxa-step nxa-up">
+                <span class="nxa-step-num">02</span>
+                <strong>Transparent Velocity</strong>
+                <span>Weekly updates, direct communication, and on-time launches.</span>
+              </li>
+              <li class="nxa-step nxa-up">
+                <span class="nxa-step-num">03</span>
+                <strong>Measurable Growth</strong>
+                <span>Focusing on speed, SEO rankings, and conversion rates.</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="nxa-cta nxa-up">
+            <a href="#contact" class="btn btn-primary-pill">
+              <span>Start a Project</span>
+              <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
           </div>
         </div>
       </section>
@@ -616,225 +678,6 @@
         </div>
       </section>
 
-
-      <section class="section" id="portfolio">
-        <div class="container">
-          <div class="section-heading reveal">
-            <span class="eyebrow">SELECTED PROJECTS</span>
-            <h2>Work That Delivers Real Results</h2>
-            <p>Explore recent web applications and platforms built for growing companies.</p>
-          </div>
-
-          <div class="filter-bar reveal">
-            <button class="filter-btn active" data-filter="all">All Projects</button>
-            <button class="filter-btn" data-filter="business">Business</button>
-            <button class="filter-btn" data-filter="ecommerce">E-Commerce</button>
-            <button class="filter-btn" data-filter="fintech">Fintech</button>
-            <button class="filter-btn" data-filter="saas">SaaS</button>
-            <button class="filter-btn" data-filter="design">Branding &amp; Design</button>
-          </div>
-
-          <div class="portfolio-grid">
-            <!-- Real Showcase Project 1: VERDORA -->
-            <article class="portfolio-card glass-card reveal" data-category="ecommerce">
-              <div class="portfolio-img-holder">
-                <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80" alt="VERDORA Botanical Living" />
-                <span class="port-category-badge">E-Commerce</span>
-              </div>
-              <div class="card-body">
-                <h3>VERDORA Botanical Living</h3>
-                <p>Curated botanical living storefront with rare specimens, architectural greenery, and organic plant care guides.</p>
-                <div class="tech-stack-row">
-                  <span>React</span><span>Tailwind</span><span>Vite</span><span>SPA</span>
-                </div>
-                <div class="port-footer">
-                  <span class="metric-highlight">0.4s Fast Load</span>
-                  <div class="card-actions">
-                    <a href="https://sanchitsharma217-arch.github.io/verdora/" target="_blank" rel="noopener noreferrer" class="btn-live-link">Live Demo ↗</a>
-                    <a href="#contact" class="btn-link">View Case Study →</a>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- Real Showcase Project 2: HAVENIX -->
-            <article class="portfolio-card glass-card reveal" data-category="business">
-              <div class="portfolio-img-holder">
-                <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" alt="HAVENIX Architecture Studio" />
-                <span class="port-category-badge">Architecture &amp; Design</span>
-              </div>
-              <div class="card-body">
-                <h3>HAVENIX Architecture Studio</h3>
-                <p>International architecture and spatial design practice crafting monolithic residences, civic spaces, and minimalist interior environments.</p>
-                <div class="tech-stack-row">
-                  <span>HTML5</span><span>Modern CSS</span><span>Grid</span><span>Editorial</span>
-                </div>
-                <div class="port-footer">
-                  <span class="metric-highlight">Monolithic Spatial UX</span>
-                  <div class="card-actions">
-                    <a href="https://sanchitsharma217-arch.github.io/Havenix/" target="_blank" rel="noopener noreferrer" class="btn-live-link">Live Demo ↗</a>
-                    <a href="#contact" class="btn-link">View Case Study →</a>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- Real Showcase Project 3: AuraVoyage -->
-            <article class="portfolio-card glass-card reveal" data-category="business">
-              <div class="portfolio-img-holder">
-                <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80" alt="AuraVoyage Luxury Travel" />
-                <span class="port-category-badge">Hospitality &amp; Travel</span>
-              </div>
-              <div class="card-body">
-                <h3>AuraVoyage Luxury Travel</h3>
-                <p>Curated world tours, luxury hotel &amp; resort stays, reserved fine dining tables, and gourmet travel refreshment hampers.</p>
-                <div class="tech-stack-row">
-                  <span>React</span><span>Vite</span><span>Booking UI</span><span>Tailwind</span>
-                </div>
-                <div class="port-footer">
-                  <span class="metric-highlight">Interactive Itineraries</span>
-                  <div class="card-actions">
-                    <a href="https://sanchitsharma217-arch.github.io/AuraVoyage/" target="_blank" rel="noopener noreferrer" class="btn-live-link">Live Demo ↗</a>
-                    <a href="#contact" class="btn-link">View Case Study →</a>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- Real Showcase Project: ĀNGANAM -->
-            <article class="portfolio-card glass-card reveal" data-category="business">
-              <div class="portfolio-img-holder">
-                <img loading="lazy" decoding="async" src="images/anganam-preview.jpg" alt="ĀNGANAM Courtyard Kitchen website" />
-                <span class="port-category-badge">Restaurant &amp; Hospitality</span>
-              </div>
-              <div class="card-body">
-                <h3>ĀNGANAM Courtyard Kitchen</h3>
-                <p>Heritage Indian restaurant experience with an 18-chapter regional menu, interactive thali composer, spice atlas, and online ordering.</p>
-                <div class="tech-stack-row">
-                  <span>React</span><span>Vite</span><span>Tailwind</span><span>Framer Motion</span>
-                </div>
-                <div class="port-footer">
-                  <span class="metric-highlight">Interactive Thali Composer</span>
-                  <div class="card-actions">
-                    <a href="https://mrstark0257.github.io/ANGANAM/" target="_blank" rel="noopener noreferrer" class="btn-live-link">Live Demo ↗</a>
-                    <a href="#contact" class="btn-link">View Case Study →</a>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- Real Showcase Project 4: NEXUS FLOW PRO -->
-            <article class="portfolio-card glass-card reveal" data-category="fintech">
-              <div class="portfolio-img-holder">
-                <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80" alt="NEXUS FLOW PRO Algorithmic Execution System" />
-                <span class="port-category-badge">Fintech &amp; Algo</span>
-              </div>
-              <div class="card-body">
-                <h3>NEXUS FLOW PRO Algo System</h3>
-                <p>Institutional-grade trading execution engine with multi-timeframe trend alignment, dynamic S/R barriers, anti-chop protection, and automated JSON webhooks.</p>
-                <div class="tech-stack-row">
-                  <span>Pine Script v6</span><span>TradingView HUD</span><span>JSON Webhooks</span><span>Risk Engine</span>
-                </div>
-                <div class="port-footer">
-                  <span class="metric-highlight">🛡️ Anti-Chop &amp; Webhooks</span>
-                  <div class="card-actions">
-                    <span class="btn-live-link" style="background: rgba(56, 189, 248, 0.12); color: #38bdf8; border-color: rgba(56, 189, 248, 0.35);">Proprietary System</span>
-                    <a href="#contact" class="btn-link">View Architecture →</a>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- Master Branding & Design Showcase Card (2-in-1 Preview in 'All' View) -->
-            <article class="portfolio-card glass-card reveal" data-category="design" data-design-role="master">
-              <div class="portfolio-img-holder dual-split">
-                <div class="dual-half dual-left">
-                  <img loading="lazy" decoding="async" src="images/sneaker-commercial-ad.jpg" alt="Sneaker 3D Typography Ad" />
-                  <span class="dual-pill">3D Product Ad</span>
-                </div>
-                <div class="dual-divider"></div>
-                <div class="dual-half dual-right">
-                  <img loading="lazy" decoding="async" src="images/wanderly-travel-ui-system.jpg" alt="Wanderly Travel UI System" />
-                  <span class="dual-pill">Figma UI System</span>
-                </div>
-                <span class="port-category-badge">Branding &amp; Design (2-in-1)</span>
-              </div>
-              <div class="card-body">
-                <h3>Branding, 3D Ads &amp; UI Design Systems</h3>
-                <p>Commercial 3D product campaigns, Amazon A+ D2C marketplace creatives, and full-scale Figma web design systems with comprehensive token guides.</p>
-                <div class="tech-stack-row">
-                  <span>Photoshop 3D</span><span>Figma UI/UX</span><span>Brand Identity</span><span>D2C Infographics</span>
-                </div>
-                <div class="port-footer">
-                  <span class="metric-highlight">🎨 3D Ads + Web Systems</span>
-                  <div class="card-actions">
-                    <button type="button" class="btn-live-link design-filter-trigger" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border-color: rgba(168, 85, 247, 0.35); cursor: pointer;">Explore Work ↗</button>
-                    <a href="#contact" class="btn-link">View Case Study →</a>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- Design Sub-Card 1: Commercial Ads & D2C Graphics (Sneaker + Jute Bag) -->
-            <article class="portfolio-card glass-card reveal" data-category="design" data-design-role="sub" style="display: none;">
-              <div class="portfolio-img-holder dual-split">
-                <div class="dual-half dual-left">
-                  <img loading="lazy" decoding="async" src="images/sneaker-commercial-ad.jpg" alt="Sneaker 3D Typography Ad" />
-                  <span class="dual-pill">Sneaker 3D Ad</span>
-                </div>
-                <div class="dual-divider"></div>
-                <div class="dual-half dual-right">
-                  <img loading="lazy" decoding="async" src="images/allo-jute-bag-infographic.jpg" alt="Allo Jute Bag Infographic" />
-                  <span class="dual-pill">Allo Jute Bag</span>
-                </div>
-                <span class="port-category-badge">Commercial &amp; D2C Ads</span>
-              </div>
-              <div class="card-body">
-                <h3>Commercial Product Ads &amp; D2C Creatives</h3>
-                <p>High-conversion commercial advertising campaigns featuring 3D kinetic typography product art and Amazon A+ D2C feature callout infographics.</p>
-                <div class="tech-stack-row">
-                  <span>Photoshop</span><span>3D Typography</span><span>Amazon A+</span><span>D2C Marketing</span>
-                </div>
-                <div class="port-footer">
-                  <span class="metric-highlight">⚡ 3D Ads &amp; Marketplace Layouts</span>
-                  <div class="card-actions">
-                    <a href="#contact" class="btn-link">View Case Study →</a>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- Design Sub-Card 2: Web Graphic Design & Brand Systems (Aurora Drive + Wanderly) -->
-            <article class="portfolio-card glass-card reveal" data-category="design" data-design-role="sub" style="display: none;">
-              <div class="portfolio-img-holder dual-split">
-                <div class="dual-half dual-left">
-                  <img loading="lazy" decoding="async" src="images/aurora-drive-brand-system.jpg" alt="Aurora Drive Luxury Brand System" />
-                  <span class="dual-pill">Aurora Drive</span>
-                </div>
-                <div class="dual-divider"></div>
-                <div class="dual-half dual-right">
-                  <img loading="lazy" decoding="async" src="images/wanderly-travel-ui-system.jpg" alt="Wanderly Travel UI System" />
-                  <span class="dual-pill">Wanderly UI</span>
-                </div>
-                <span class="port-category-badge">Web &amp; Brand Systems</span>
-              </div>
-              <div class="card-body">
-                <h3>AURORA &amp; WANDERLY — Brand Systems &amp; Web UI</h3>
-                <p>Comprehensive visual identity and UI/UX design systems covering luxury car rental and global adventure travel with typography hierarchies and mobile UI kits.</p>
-                <div class="tech-stack-row">
-                  <span>Figma</span><span>Design Systems</span><span>Editorial UI</span><span>Color Tokens</span>
-                </div>
-                <div class="port-footer">
-                  <span class="metric-highlight">💎 Luxury &amp; Editorial Systems</span>
-                  <div class="card-actions">
-                    <a href="#contact" class="btn-link">View Case Study →</a>
-                  </div>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
 
       <section class="section tech-marquee-section" id="technologies">
         <div class="container">
@@ -1323,7 +1166,7 @@
                 </span>
                 <div>
                   <strong>Location</strong>
-                  <span>Remote Studio • Serving Global Clients</span>
+                  <span>Surat, Gujarat • Serving Global Clients</span>
                 </div>
               </div>
             </div>
@@ -1379,7 +1222,7 @@
           <h3>Quick Links</h3>
           <a href="#about">About</a>
           <a href="#services">Services</a>
-          <a href="#portfolio">Portfolio</a>
+          <a href="/work/">Work</a>
           <a href="/templates/">Templates</a>
           <a href="#contact">Contact</a>
         </div>
@@ -1420,17 +1263,6 @@
       </div>
     </div>
 
-    <!-- Portfolio Case Study Interactive Pop-up Modal -->
-    <div class="team-modal" id="caseModal" aria-hidden="true">
-      <div class="team-modal-overlay" id="caseModalOverlay"></div>
-      <div class="team-modal-container glass-card case-modal-box">
-        <button class="team-modal-close" id="caseModalClose" aria-label="Close modal">✕</button>
-        <div class="case-modal-inner" id="caseModalContent">
-          <!-- Dynamically populated via JS -->
-        </div>
-      </div>
-    </div>
-
     <!-- Floating Quick Actions Widget -->
     <div class="floating-actions" id="floatingActions">
       <a href="https://wa.me/919824999054" target="_blank" rel="noopener noreferrer" class="float-btn float-whatsapp" aria-label="WhatsApp Us">
@@ -1440,6 +1272,6 @@
 
     <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">↑</button>
 
-    <script src="js/script.js?v=26"></script>
+    <script src="js/script.js?v=28"></script>
   </body>
 </html>

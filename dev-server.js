@@ -379,6 +379,10 @@ app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+app.get(['/work', '/work/'], (_req, res) => {
+  res.sendFile(path.join(__dirname, 'work', 'index.html'));
+});
+
 app.get(['/templates', '/templates/', '/templates.html'], (_req, res) => {
   res.sendFile(path.join(__dirname, 'templates', 'index.html'));
 });
