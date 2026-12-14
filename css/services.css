@@ -743,3 +743,8 @@ body:not(.light-theme) .svx-panel { box-shadow: inset 0 1px 0 rgba(255, 255, 255
 .vp-won { border-color: rgba(52, 211, 153, 0.45); background: rgba(6, 78, 59, 0.45); }
 .vp-won small { color: #6ee7b7; font-weight: 700; }
 .svp-work-empty { grid-template-columns: 1fr; max-width: 720px; }
+
+/* "Other" text box under the service chips */
+.form-other { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.8rem; }
+.form-other[hidden] { display: none; }
+.form-other label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }

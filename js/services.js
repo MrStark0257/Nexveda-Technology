@@ -48,11 +48,25 @@
 
   /* ---------- Pre-select a service in the contact form ---------- */
   const form = document.getElementById('contactForm');
+
+  // "Other" shows a short text box so the visitor can say what they need
+  const otherBox = form && form.querySelector('input[name="services"][value="other"]');
+  const otherGroup = document.getElementById('otherServiceGroup');
+  const otherInput = document.getElementById('otherServiceInput');
+  const syncOther = (focus) => {
+    if (!otherBox || !otherGroup) return;
+    otherGroup.hidden = !otherBox.checked;
+    if (!otherBox.checked && otherInput) otherInput.value = '';
+    if (otherBox.checked && focus && otherInput) otherInput.focus({ preventScroll: true });
+  };
+  if (otherBox) otherBox.addEventListener('change', () => syncOther(true));
+  if (form) form.addEventListener('reset', () => setTimeout(() => syncOther(false), 0));
   const selectService = (slug) => {
     if (!form || !slug) return false;
     const box = form.querySelector(`input[name="services"][value="${CSS.escape(slug)}"]`);
     if (!box) return false;
     box.checked = true;
+    syncOther(false);
     return true;
   };
 

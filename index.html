@@ -169,7 +169,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link rel="stylesheet" href="css/styles.css?v=17" />
-    <link rel="stylesheet" href="/css/services.css?v=3" />
+    <link rel="stylesheet" href="/css/services.css?v=4" />
   </head>
   <body>
     <div class="custom-cursor-dot" id="cursorDot"></div>
@@ -1348,7 +1348,11 @@
                 <label class="form-chip"><input type="checkbox" name="services" value="design" /><span>Design &amp; brand</span></label>
                 <label class="form-chip"><input type="checkbox" name="services" value="ai-automation" /><span>AI &amp; automation</span></label>
                 <label class="form-chip"><input type="checkbox" name="services" value="care" /><span>Care plan</span></label>
-                <label class="form-chip"><input type="checkbox" name="services" value="other" /><span>Something else</span></label>
+                <label class="form-chip"><input type="checkbox" name="services" value="other" /><span>Other</span></label>
+              </div>
+              <div class="form-other" id="otherServiceGroup" hidden>
+                <label for="otherServiceInput">What do you need?</label>
+                <input type="text" id="otherServiceInput" name="otherService" maxlength="120" autocomplete="off" placeholder="e.g. Mobile app, SEO, logo only" />
               </div>
             </fieldset>
 
@@ -1456,7 +1460,7 @@
 
     <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">↑</button>
 
-    <script src="js/script.js?v=29"></script>
-    <script src="/js/services.js?v=1"></script>
+    <script src="js/script.js?v=30"></script>
+    <script src="/js/services.js?v=2"></script>
   </body>
 </html>

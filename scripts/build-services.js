@@ -11,7 +11,7 @@ const { services, care, templatesStrip, WHATSAPP } = require('./services-data');
 
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://nexvedatechnology.com';
-const CSS_VERSION = '3';
+const CSS_VERSION = '4';
 const JS_VERSION = '1';
 
 const esc = (v) => String(v ?? '')

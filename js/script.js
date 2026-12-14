@@ -486,8 +486,12 @@ if (contactForm) {
     const services = formData.getAll('services').map((v) => v.toString());
     const timeline = formData.get('timeline')?.toString().trim() || '';
     const budget = formData.get('budget')?.toString().trim() || '';
+    const otherService = services.includes('other') ? (formData.get('otherService')?.toString().trim() || '') : '';
     const serviceLabels = [...contactForm.querySelectorAll('input[name="services"]:checked')]
-      .map((box) => box.nextElementSibling?.textContent.trim() || box.value);
+      .map((box) => {
+        const label = box.nextElementSibling?.textContent.trim() || box.value;
+        return box.value === 'other' && otherService ? `${label}: ${otherService}` : label;
+      });
 
     if (!name || !email || !message) {
       formMessage.textContent = 'Please fill out all required fields.';
@@ -515,7 +519,7 @@ if (contactForm) {
         const localRes = await fetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, phone, message, website, services, timeline, budget })
+          body: JSON.stringify({ name, email, phone, message, website, services, otherService, timeline, budget })
         });
         const contentType = localRes.headers.get('content-type') || '';
         const localData = contentType.includes('application/json') ? await localRes.json() : null;

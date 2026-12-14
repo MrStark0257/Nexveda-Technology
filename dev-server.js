@@ -431,7 +431,7 @@ app.post('/api/contact', contactRateLimiter, async (req, res) => {
     return res.status(400).json({ success: false, message: 'Invalid request payload.' });
   }
 
-  const { name, email, phone, message, website, services, timeline, budget } = req.body;
+  const { name, email, phone, message, website, services, otherService, timeline, budget } = req.body;
 
   // Honeypot check: bots filling hidden field get silent success without touching DB/SMTP
   if (typeof website === 'string' && website.trim().length > 0) {
@@ -460,12 +460,14 @@ app.post('/api/contact', contactRateLimiter, async (req, res) => {
     design: 'Design & brand',
     'ai-automation': 'AI & automation',
     care: 'Care plan',
-    other: 'Something else'
+    other: 'Other'
   };
   const TIMELINES = new Set(['Right away', 'Within a month', 'In 1-3 months', 'Just exploring']);
   const BUDGETS = new Set(['Under 25,000 INR', '25,000-75,000 INR', '75,000-2,00,000 INR', 'Above 2,00,000 INR']);
+  const cleanOther = typeof otherService === 'string' ? stripHeaderControls(otherService).slice(0, 120) : '';
   const chosenServices = Array.isArray(services)
-    ? [...new Set(services.filter((s) => typeof s === 'string' && SERVICE_LABELS[s]).map((s) => SERVICE_LABELS[s]))]
+    ? [...new Set(services.filter((s) => typeof s === 'string' && SERVICE_LABELS[s]))].map((s) =>
+        s === 'other' && cleanOther ? `Other: ${cleanOther}` : SERVICE_LABELS[s])
     : [];
   const cleanTimeline = typeof timeline === 'string' && TIMELINES.has(timeline) ? timeline : '';
   const cleanBudget = typeof budget === 'string' && BUDGETS.has(budget) ? budget : '';
