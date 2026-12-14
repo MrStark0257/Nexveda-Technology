@@ -1,11 +1,11 @@
 {
-  "name": "Nexveda Technologies",
+  "name": "Nexveda Technology",
   "short_name": "Nexveda",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#07111f",
   "theme_color": "#2563eb",
-  "description": "Premium websites and digital solutions by Nexveda Technologies.",
+  "description": "Premium websites and digital solutions by Nexveda Technology.",
   "icons": [
     { "src": "/images/favicon-192x192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/images/logo-square.png", "sizes": "512x512", "type": "image/png" }

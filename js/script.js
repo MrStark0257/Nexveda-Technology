@@ -483,6 +483,11 @@ if (contactForm) {
     const phone = formData.get('phone')?.toString().trim();
     const message = formData.get('message')?.toString().trim();
     const website = formData.get('website')?.toString().trim() || '';
+    const services = formData.getAll('services').map((v) => v.toString());
+    const timeline = formData.get('timeline')?.toString().trim() || '';
+    const budget = formData.get('budget')?.toString().trim() || '';
+    const serviceLabels = [...contactForm.querySelectorAll('input[name="services"]:checked')]
+      .map((box) => box.nextElementSibling?.textContent.trim() || box.value);
 
     if (!name || !email || !message) {
       formMessage.textContent = 'Please fill out all required fields.';
@@ -510,7 +515,7 @@ if (contactForm) {
         const localRes = await fetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, phone, message, website })
+          body: JSON.stringify({ name, email, phone, message, website, services, timeline, budget })
         });
         const contentType = localRes.headers.get('content-type') || '';
         const localData = contentType.includes('application/json') ? await localRes.json() : null;
@@ -544,8 +549,11 @@ if (contactForm) {
           name,
           email,
           phone: phone || 'N/A',
+          services: serviceLabels.join(', ') || 'Not specified',
+          timeline: timeline || 'Not specified',
+          budget: budget || 'Not specified',
           message,
-          _subject: `New Inquiry from ${name} - Nexveda Technologies`,
+          _subject: `New Inquiry from ${name} - Nexveda Technology`,
           _captcha: 'false',
           _template: 'table'
         })
@@ -565,7 +573,7 @@ if (contactForm) {
       }
     } catch (error) {
       console.warn('Form submission error, falling back to mailto:', error);
-      const mailtoUrl = `mailto:nexvedatechnologies@gmail.com?subject=${encodeURIComponent('Inquiry from ' + name)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'N/A'}\n\nMessage:\n${message}`)}`;
+      const mailtoUrl = `mailto:nexvedatechnologies@gmail.com?subject=${encodeURIComponent('Inquiry from ' + name)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'N/A'}\nServices: ${serviceLabels.join(', ') || 'Not specified'}\nStart: ${timeline || 'Not specified'}\nBudget: ${budget || 'Not specified'}\n\nMessage:\n${message}`)}`;
       window.location.href = mailtoUrl;
       formMessage.style.color = '#38bdf8';
       formMessage.textContent = 'Opening your mail application to send your inquiry directly...';

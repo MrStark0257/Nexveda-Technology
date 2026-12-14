@@ -213,7 +213,7 @@ function openCaseStudy(title) {
     category: 'Featured Work',
     title: title,
     image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80',
-    description: 'A custom high-performance web development project built by Nexveda Technologies.',
+    description: 'A custom high-performance web development project built by Nexveda Technology.',
     metric: '⭐ 100/100 Core Web Vitals & Premium Glass UI',
     tech: ['React', 'Node.js', 'HTML5', 'CSS3']
   };

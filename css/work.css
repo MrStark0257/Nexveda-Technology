@@ -168,3 +168,18 @@
   .work-group-num { width: 44px; height: 44px; }
   .work-grid .portfolio-img-holder { height: 200px; }
 }
+
+/* Links from each work group to the matching service page */
+.work-group-services { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+.work-group-services a {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #38bdf8;
+  text-decoration: none;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.work-group-services a:hover { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.5); }

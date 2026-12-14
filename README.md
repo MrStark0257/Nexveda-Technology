@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚀 Nexveda Technologies
+# 🚀 Nexveda Technology
 
 ### Modern Websites & Digital Solutions
 
@@ -13,7 +13,7 @@
 
 <br />
 
-**Nexveda Technologies** builds fast, scalable, and visually captivating websites and web applications tailored for startups, businesses, and modern brands.
+**Nexveda Technology** builds fast, scalable, and visually captivating websites and web applications tailored for startups, businesses, and modern brands.
 
 <br />
 
@@ -25,7 +25,7 @@
 
 ## 🌟 Overview
 
-The Nexveda Technologies platform is a high-performance, responsive corporate web experience crafted with cutting-edge web design aesthetics, smooth physics-driven scrolling, real-time 3D background visualizers, interactive cost calculators, and an enterprise-grade backend for contact form dispatch and lead storage.
+The Nexveda Technology platform is a high-performance, responsive corporate web experience crafted with cutting-edge web design aesthetics, smooth physics-driven scrolling, real-time 3D background visualizers, interactive cost calculators, and an enterprise-grade backend for contact form dispatch and lead storage.
 
 ---
 
@@ -162,7 +162,7 @@ Visit [http://localhost:3000](http://localhost:3000) to interact with the applic
 
 ---
 
-## 👥 Nexveda Technologies Team
+## 👥 Nexveda Technology Team
 
 - [Meet Pavagadhi](https://github.com/MrStark0257) — *Founder & Lead Architect / Web Developer & 3D Animator*
 - [Sanchit Sharma](https://github.com/sanchitsharma217-arch) — *AI Graphic Designer & Frontend Web Designer*
@@ -171,5 +171,5 @@ Visit [http://localhost:3000](http://localhost:3000) to interact with the applic
 
 ## 📄 License & Credits
 
-Copyright © 2026 **Nexveda Technologies**. All rights reserved.  
+Copyright © 2026 **Nexveda Technology**. All rights reserved.  
 Unauthorized distribution, reproduction, or commercial duplication without explicit permission is prohibited.

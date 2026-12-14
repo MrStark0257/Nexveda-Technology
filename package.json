@@ -1,11 +1,12 @@
 {
   "name": "nexveda-technologies-site",
   "version": "1.0.0",
-  "description": "Premium static company website for Nexveda Technologies with a contact form backend.",
+  "description": "Premium static company website for Nexveda Technology with a contact form backend.",
   "main": "server.js",
   "scripts": {
     "build": "echo 'Build complete'",
-    "start": "node server.js"
+    "start": "node server.js",
+    "build:services": "node scripts/build-services.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
