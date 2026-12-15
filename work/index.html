@@ -32,7 +32,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/css/styles.css?v=17" />
-    <link rel="stylesheet" href="/css/work.css?v=6" />
+    <link rel="stylesheet" href="/css/work.css?v=7" />
   </head>
   <body class="work-body">
     <canvas id="workCanvas" class="bg-3d-canvas work-canvas" aria-hidden="true"></canvas>
@@ -71,24 +71,60 @@
         <div class="container">
           <span class="eyebrow">Our Work</span>
           <h1>Built In-House, <span class="nxa-hl">Ready to Explore</span></h1>
-          <p>Live demo websites, trading systems, and branding &amp; design work, designed and built by our team to show what we can create for you.</p>
+          <p>Client projects, live demo websites, trading systems, and branding &amp; design work, designed and built by our team.</p>
         </div>
       </section>
 
       <nav class="work-tabs" aria-label="Work sections">
         <div class="container">
           <div class="work-tabs-inner">
-            <a href="#demo-websites" class="work-tab is-active"><span class="wt-long">Demo Websites</span><span class="wt-short">Demos</span> <span class="wt-count">4</span></a>
+            <a href="#client-projects" class="work-tab is-active"><span class="wt-long">Client Projects</span><span class="wt-short">Clients</span> <span class="wt-count">1</span></a>
+            <a href="#demo-websites" class="work-tab"><span class="wt-long">Demo Websites</span><span class="wt-short">Demos</span> <span class="wt-count">5</span></a>
             <a href="#trading-systems" class="work-tab"><span class="wt-long">Trading Systems</span><span class="wt-short">Trading</span> <span class="wt-count">1</span></a>
             <a href="#branding-design" class="work-tab"><span class="wt-long">Branding &amp; Design</span><span class="wt-short">Design</span> <span class="wt-count">2</span></a>
           </div>
         </div>
       </nav>
 
-      <section class="work-group" id="demo-websites" aria-labelledby="demo-websites-title">
+      <section class="work-group" id="client-projects" aria-labelledby="client-projects-title">
         <div class="container">
           <div class="work-group-head">
             <span class="work-group-num">01</span>
+            <div>
+              <h2 id="client-projects-title">Client Projects <span class="work-group-count">1</span></h2>
+              <p>Live platforms we designed and built for clients, and still look after.</p>
+              <div class="work-group-services"><a href="/services/web-apps/">Web Apps &amp; Custom Software →</a><a href="/services/crm/">CRM &amp; Lead Management →</a></div>
+            </div>
+          </div>
+          <div class="work-grid work-grid-single">
+            <article class="portfolio-card glass-card work-card-wide" data-category="business">
+              <div class="portfolio-img-holder">
+                <img loading="lazy" decoding="async" src="/images/fetc-thumbnail.jpg" class="thumb-left" alt="FETC study abroad and exam prep website, live at fetc.in" />
+                <span class="port-category-badge">Education</span>
+              </div>
+              <div class="card-body">
+                <h3>FETC Study Abroad Platform</h3>
+                <p>Website and student platform for FETC (Gina Abroad Pvt. Ltd.), a study abroad and exam coaching company in Surat. Students explore 9 destinations, IELTS, PTE, TOEFL, SAT and GRE coaching, mock tests and a career analysis report, then sign up for their own account. The team runs leads, documents, pages and news from an admin dashboard.</p>
+                <div class="tech-stack-row">
+                  <span>React</span><span>Node.js</span><span>Express</span><span>PostgreSQL</span><span>Tailwind</span>
+                </div>
+                <div class="port-footer">
+                  <span class="metric-highlight">Live Client Platform</span>
+                  <div class="card-actions">
+                    <a href="https://fetc.in/" target="_blank" rel="noopener noreferrer" class="btn-live-link">Visit Site ↗</a>
+                    <a href="/#contact" class="btn-link">View Case Study →</a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="work-group" id="demo-websites" aria-labelledby="demo-websites-title">
+        <div class="container">
+          <div class="work-group-head">
+            <span class="work-group-num">02</span>
             <div>
               <h2 id="demo-websites-title">Demo Websites <span class="work-group-count">5</span></h2>
               <p>In-house sites built to show what we can create: e-commerce, architecture, travel, restaurant and drinks brand experiences.</p>
@@ -181,7 +217,7 @@
             </article>
             <article class="portfolio-card glass-card" data-category="business">
               <div class="portfolio-img-holder">
-                <img loading="lazy" decoding="async" src="/images/luma-thumbnail.jpg" alt="LUMA Refreshment website with a 3D Cola Noir can" />
+                <img loading="lazy" decoding="async" src="/images/luma-thumbnail.jpg" class="thumb-left" alt="LUMA Refreshment website with a 3D Cola Noir can" />
                 <span class="port-category-badge">Food &amp; Beverage</span>
               </div>
               <div class="card-body">
@@ -206,7 +242,7 @@
       <section class="work-group" id="trading-systems" aria-labelledby="trading-systems-title">
         <div class="container">
           <div class="work-group-head">
-            <span class="work-group-num">02</span>
+            <span class="work-group-num">03</span>
             <div>
               <h2 id="trading-systems-title">Trading Systems <span class="work-group-count">1</span></h2>
               <p>Custom algorithmic trading scripts and execution tools.</p>
@@ -241,7 +277,7 @@
       <section class="work-group" id="branding-design" aria-labelledby="branding-design-title">
         <div class="container">
           <div class="work-group-head">
-            <span class="work-group-num">03</span>
+            <span class="work-group-num">04</span>
             <div>
               <h2 id="branding-design-title">Branding &amp; Design <span class="work-group-count">2</span></h2>
               <p>3D product ads, marketplace creatives, and brand &amp; UI design systems.</p>
@@ -385,6 +421,6 @@
     <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">↑</button>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-    <script src="/js/work.js?v=4" defer></script>
+    <script src="/js/work.js?v=6" defer></script>
   </body>
 </html>

@@ -336,7 +336,7 @@ function servicePage(s) {
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/css/styles.css?v=17" />
-    <link rel="stylesheet" href="/css/work.css?v=6" />
+    <link rel="stylesheet" href="/css/work.css?v=7" />
     <link rel="stylesheet" href="/css/services.css?v=${CSS_VERSION}" />
     <script type="application/ld+json">${jsonLd(s)}</script>
   </head>
@@ -554,7 +554,7 @@ ${FOOTER}
     <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">↑</button>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-    <script src="/js/work.js?v=4" defer></script>
+    <script src="/js/work.js?v=6" defer></script>
   </body>
 </html>
 `;

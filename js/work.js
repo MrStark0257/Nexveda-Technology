@@ -136,6 +136,16 @@ const caseStudiesData = {
     liveUrl: 'https://mrstark0257.github.io/ANGANAM/',
     repoUrl: 'https://github.com/MrStark0257/ANGANAM'
   },
+  'FETC Study Abroad Platform': {
+    category: 'Education · Live Client Project',
+    title: 'FETC — Study Abroad & Exam Prep Platform',
+    image: '/images/fetc-thumbnail.jpg',
+    description: 'FETC (Foreign English Tests Capital, by Gina Abroad Pvt. Ltd.) helps students in Surat study abroad and prepare for English and admission tests. We built their public website and the platform behind it. Students browse 9 study destinations, coaching for IELTS, PTE, TOEFL, SAT, GRE and GMAT, mock tests and a behavioural and career analysis report, then create an account to raise doubts and support tickets. Staff use an admin dashboard to manage leads (including bulk import and document uploads), users, pages, guides and the news ticker on the home page.',
+    metric: '🎓 Live at fetc.in: Student Accounts, Admin Dashboard & Lead Management',
+    tech: ['React', 'Node.js', 'Express', 'PostgreSQL', 'Tailwind CSS', 'Framer Motion'],
+    liveUrl: 'https://fetc.in/',
+    liveLabel: 'Visit Live Site'
+  },
   'LUMA Refreshment': {
     category: 'Food & Beverage',
     title: 'LUMA — The Refreshment Spectrum',
@@ -280,7 +290,7 @@ function openCaseStudy(title) {
             <div class="case-actions" style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem;">
               ${data.liveUrl ? `
                 <a href="${data.liveUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary-pill" style="border-color: rgba(16, 185, 129, 0.4); color: #34d399;">
-                  <span>Launch Live Demo ↗</span>
+                  <span>${data.liveLabel || 'Launch Live Demo'} ↗</span>
                 </a>
               ` : ''}
               ${data.repoUrl ? `
