@@ -139,7 +139,7 @@ const caseStudiesData = {
   'LUMA Refreshment': {
     category: 'Food & Beverage',
     title: 'LUMA — The Refreshment Spectrum',
-    image: '/images/luma-preview.jpg',
+    image: '/images/luma-thumbnail.jpg',
     description: 'A 3D-first showcase website for a fictional drinks brand. All 31 drinks (sodas, juices, energy drinks, iced tea, cold coffee, smoothies and mocktails) are real 3D products generated in code, with labels painted at runtime. Visitors scroll through six mood zones, watch a bottle pour into a glass as they scroll, build their own drink in the Mix Lab, and shop with filters, quick view, compare, favourites and a bag.',
     metric: '🥤 31 Live 3D Drinks, Scroll-Driven Pour Scene & Mix Lab',
     tech: ['React', 'TypeScript', 'Three.js', 'Vite'],
