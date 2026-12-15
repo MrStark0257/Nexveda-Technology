@@ -136,6 +136,16 @@ const caseStudiesData = {
     liveUrl: 'https://mrstark0257.github.io/ANGANAM/',
     repoUrl: 'https://github.com/MrStark0257/ANGANAM'
   },
+  'LUMA Refreshment': {
+    category: 'Food & Beverage',
+    title: 'LUMA — The Refreshment Spectrum',
+    image: '/images/luma-preview.jpg',
+    description: 'A 3D-first showcase website for a fictional drinks brand. All 31 drinks (sodas, juices, energy drinks, iced tea, cold coffee, smoothies and mocktails) are real 3D products generated in code, with labels painted at runtime. Visitors scroll through six mood zones, watch a bottle pour into a glass as they scroll, build their own drink in the Mix Lab, and shop with filters, quick view, compare, favourites and a bag.',
+    metric: '🥤 31 Live 3D Drinks, Scroll-Driven Pour Scene & Mix Lab',
+    tech: ['React', 'TypeScript', 'Three.js', 'Vite'],
+    liveUrl: 'https://mrstark0257.github.io/luma-refreshment/',
+    repoUrl: 'https://github.com/MrStark0257/luma-refreshment'
+  },
   'PayPulse Global': {
     category: 'Fintech & Payments',
     title: 'PayPulse Global Enterprise Gateway',

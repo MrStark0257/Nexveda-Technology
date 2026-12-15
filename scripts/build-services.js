@@ -554,7 +554,7 @@ ${FOOTER}
     <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">↑</button>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-    <script src="/js/work.js?v=2" defer></script>
+    <script src="/js/work.js?v=3" defer></script>
   </body>
 </html>
 `;
