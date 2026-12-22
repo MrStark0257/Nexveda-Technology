@@ -6,6 +6,15 @@
 const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && window.innerWidth <= 1024);
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* Older links used #demo-websites; send them to the renamed section. */
+if (location.hash === '#demo-websites') {
+  history.replaceState(null, '', '#concept-projects');
+  window.addEventListener('load', () => {
+    const target = document.getElementById('concept-projects');
+    if (target) target.scrollIntoView();
+  });
+}
+
 /* ---------- Header, mobile menu, scroll progress, back to top ---------- */
 (() => {
   const menuToggle = document.querySelector('.menu-toggle');
@@ -111,7 +120,7 @@ const caseStudiesData = {
     title: 'HAVENIX — International Architecture Studio',
     image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
     description: 'An international architecture portfolio showcasing monolithic residential and civic structures. Features editorial typography, high-contrast imagery, smooth transitions, and a clean minimalist layout communicating spatial rigor.',
-    metric: '🏛️ Monolithic Editorial UX with 60fps Smooth Transitions',
+    metric: '🏛️ Editorial Layout with Smooth Transitions',
     tech: ['HTML5', 'Modern CSS', 'JavaScript', 'Responsive Grid'],
     liveUrl: 'https://sanchitsharma217-arch.github.io/Havenix/',
     repoUrl: 'https://github.com/sanchitsharma217-arch/Havenix'
@@ -145,6 +154,16 @@ const caseStudiesData = {
     tech: ['React', 'Node.js', 'Express', 'PostgreSQL', 'Tailwind CSS', 'Framer Motion'],
     liveUrl: 'https://fetc.in/',
     liveLabel: 'Visit Live Site'
+  },
+  'Pavilion Nine': {
+    category: 'Luxury Villas & Hospitality',
+    title: 'Pavilion Nine — Architecture & Villas',
+    image: '/images/pavilion-nine-preview.jpg',
+    description: 'A showcase website for a fictional collection of private villas, designed like a printed architecture monograph in alabaster, obsidian and bronze. Every section moves with the scroll: the hero headline rises line by line, the archive lays out residences like a magazine spread, and "A Day at Pavilion Nine" pins and travels sideways from 07:40 to 20:15. Each residence opens into its own monograph with a gallery, specifications and a floor plan, and has a shareable link. The site also has ethos, process and material library sections, and an inquiry flow for private stays.',
+    metric: '🏛️ Scroll-Driven Story, Residence Monographs & Stay Inquiries',
+    tech: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Framer Motion'],
+    liveUrl: 'https://sanchitsharma217-arch.github.io/pavilion-nine/',
+    repoUrl: 'https://github.com/sanchitsharma217-arch/pavilion-nine'
   },
   'LUMA Refreshment': {
     category: 'Food & Beverage',
@@ -290,7 +309,7 @@ function openCaseStudy(title) {
             <div class="case-actions" style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem;">
               ${data.liveUrl ? `
                 <a href="${data.liveUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary-pill" style="border-color: rgba(16, 185, 129, 0.4); color: #34d399;">
-                  <span>${data.liveLabel || 'Launch Live Demo'} ↗</span>
+                  <span>${data.liveLabel || 'View Live Site'} ↗</span>
                 </a>
               ` : ''}
               ${data.repoUrl ? `

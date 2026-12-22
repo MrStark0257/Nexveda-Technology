@@ -437,7 +437,7 @@ ${HEADER}
               <span class="svp-work-body">
                 <small>${esc(w.tag)}</small>
                 <strong>${esc(w.title)}</strong>
-                <span class="svp-work-go">${w.external ? 'Live demo' : 'View'} ${icon(w.external ? 'external' : 'arrow', 15)}</span>
+                <span class="svp-work-go">${w.external ? 'Live site' : 'View'} ${icon(w.external ? 'external' : 'arrow', 15)}</span>
               </span>
             </a>`).join('')}${s.workNote ? `
             <div class="svp-work-note glass-card">

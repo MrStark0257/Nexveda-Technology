@@ -63,7 +63,7 @@ const services = [
       { title: 'HAVENIX Architecture Studio', tag: 'Business website', img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80', href: 'https://sanchitsharma217-arch.github.io/Havenix/', external: true },
       { title: 'ĀNGANAM Courtyard Kitchen', tag: 'Restaurant website', img: '/images/anganam-preview.jpg', href: 'https://mrstark0257.github.io/ANGANAM/', external: true }
     ],
-    workLink: '/work/#demo-websites',
+    workLink: '/work/#concept-projects',
     faq: [
       { q: 'How long does a business website take?', a: 'Most business websites launch in 2–4 weeks. A single landing page can be ready in about a week. We confirm the timeline in your quote before we start.' },
       { q: 'Will I be able to update the website myself?', a: 'Yes. We can build on WordPress or a headless CMS and show you how to edit text, images and pages without touching code.' },
@@ -127,7 +127,7 @@ const services = [
       { title: 'ĀNGANAM Courtyard Kitchen', tag: 'Online ordering', img: '/images/anganam-preview.jpg', href: 'https://mrstark0257.github.io/ANGANAM/', external: true },
       { title: 'Nexveda Templates Store', tag: 'Digital product store', img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80', href: '/templates/', external: false }
     ],
-    workLink: '/work/#demo-websites',
+    workLink: '/work/#concept-projects',
     faq: [
       { q: 'Do you build on WooCommerce or custom?', a: 'Both. WooCommerce is quicker and easy for your team to manage. A custom store makes sense when you need special pricing, workflows or integrations.' },
       { q: 'Which payment gateways can you connect?', a: 'Razorpay, UPI, PayU, Cashfree and Stripe are the most common. If you already have a gateway account, we connect that one.' },
