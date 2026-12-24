@@ -194,12 +194,12 @@ const caseStudiesData = {
   'Branding, 3D Ads & UI Design Systems': {
     category: 'Branding & Design Systems',
     title: 'Branding, 3D Ads & UI Design Systems',
-    image: '/images/wanderly-travel-ui-system.jpg',
+    image: '/images/wanderly-travel-ui-system.webp',
     gallery: [
-      { src: '/images/sneaker-commercial-ad.jpg', title: 'FAST & WILD — Sneaker 3D Typography Commercial Ad (Photoshop)' },
-      { src: '/images/wanderly-travel-ui-system.jpg', title: 'WANDERLY — Travel & Adventure Platform Brand & Editorial UI (Figma)' },
+      { src: '/images/sneaker-commercial-ad.webp', title: 'FAST & WILD — Sneaker 3D Typography Commercial Ad (Photoshop)' },
+      { src: '/images/wanderly-travel-ui-system.webp', title: 'WANDERLY — Travel & Adventure Platform Brand & Editorial UI (Figma)' },
       { src: '/images/allo-jute-bag-infographic.jpg', title: 'Allo Kitchenware — Eco Jute Bag Feature Infographic (Amazon A+)' },
-      { src: '/images/aurora-drive-brand-system.jpg', title: 'AURORA DRIVE — Luxury Automotive Brand Identity & Fleet UI (Figma)' }
+      { src: '/images/aurora-drive-brand-system.webp', title: 'AURORA DRIVE — Luxury Automotive Brand Identity & Fleet UI (Figma)' }
     ],
     description: 'An expansive creative showcase combining high-energy 3D commercial advertising, Amazon A+ e-commerce marketing infographics, and full-scale Figma web design systems engineered with comprehensive typography scales, color tokens, and responsive UI components.',
     metric: '🎨 Dual-Discipline: High-Impact 3D Product Ads + Scalable Figma Design Systems',
@@ -208,9 +208,9 @@ const caseStudiesData = {
   'Commercial Product Ads & D2C Creatives': {
     category: 'Commercial Art & D2C Graphics',
     title: 'Commercial 3D Product Campaigns & Marketplace Infographics',
-    image: '/images/sneaker-commercial-ad.jpg',
+    image: '/images/sneaker-commercial-ad.webp',
     gallery: [
-      { src: '/images/sneaker-commercial-ad.jpg', title: 'FAST & WILD — Sneaker 3D Kinetic Typography Action Ad' },
+      { src: '/images/sneaker-commercial-ad.webp', title: 'FAST & WILD — Sneaker 3D Kinetic Typography Action Ad' },
       { src: '/images/allo-jute-bag-infographic.jpg', title: 'Allo Kitchenware — Eco Jute Bag Feature Callouts (Amazon A+)' }
     ],
     description: 'Commercial art direction tailored for high-conversion retail advertising. Features kinetic 3D typography for athletic footwear ("FAST & WILD") with explosive spatial composition, alongside a clean Amazon A+ marketplace infographic for Allo Kitchenware highlighting bottle holders, insulated lining, and organic jute textures.',
@@ -220,10 +220,10 @@ const caseStudiesData = {
   'AURORA & WANDERLY — Brand Systems & Web UI': {
     category: 'Web Graphic Design & Brand Systems',
     title: 'AURORA DRIVE & WANDERLY — Comprehensive Brand & UI Systems',
-    image: '/images/aurora-drive-brand-system.jpg',
+    image: '/images/aurora-drive-brand-system.webp',
     gallery: [
-      { src: '/images/aurora-drive-brand-system.jpg', title: 'AURORA DRIVE — Luxury Car Rental Brand Identity & Desktop/Mobile UI' },
-      { src: '/images/wanderly-travel-ui-system.jpg', title: 'WANDERLY — Travel & Adventure Platform Brand Identity & Editorial UI' }
+      { src: '/images/aurora-drive-brand-system.webp', title: 'AURORA DRIVE — Luxury Car Rental Brand Identity & Desktop/Mobile UI' },
+      { src: '/images/wanderly-travel-ui-system.webp', title: 'WANDERLY — Travel & Adventure Platform Brand Identity & Editorial UI' }
     ],
     description: 'Two flagship Figma design systems crafted with bespoke brand identities. AURORA DRIVE establishes a luxury automotive aesthetic with champagne gold palettes, Playfair typography, fleet cards, and mobile booking flows. WANDERLY crafts a human, vibrant travel discovery experience with ocean teal accents, torn paper textures, compass motifs, and modular travel itinerary components.',
     metric: '💎 Complete Multi-Device UI Kits, Design Tokens & Brand Style Guides',

@@ -542,7 +542,13 @@ if (contactForm) {
         return;
       }
 
-      // 2. Fallback to FormSubmit (for static GitHub Pages hosting)
+      // The hidden "website" field is a trap: people never see it, so only bots fill it in
+      if (website) {
+        formMessage.textContent = 'Unable to submit form right now. Please try again later.';
+        return;
+      }
+
+      // 2. Fallback to FormSubmit (when the backend is unreachable)
       const response = await fetch('https://formsubmit.co/ajax/nexvedatechnologies@gmail.com', {
         method: 'POST',
         headers: {
@@ -624,7 +630,7 @@ const sanchitProfileData = {
   phone: "+91 8988113310",
   email: "sanchitsharma217@gmail.com",
   portfolioWebUrl: "https://sanchitsharma217-arch.github.io/Sanchit-Portfolio/",
-  avatarUrl: "images/sanchit-sharma.jpg",
+  avatarUrl: "images/sanchit-sharma.webp",
   summary: "Co-Founder and Creative Director at Nexveda Technology, working at the intersection of AI imagery, visual branding, and modern frontend development. Experienced with AI-generated visuals, Photoshop master-level compositing, brand design, and immersive web interfaces with dynamic animations. Constantly driving creative excellence and digital product experiences.",
   skillsDesign: ["Photoshop (Compositing & Retouching)", "AI Asset Collection (Generative Artwork)", "YouTube Thumbnail Design", "Visual Branding & Storytelling", "Poster Artwork & Image Manipulation"],
   skillsTech: ["Frontend Web Design", "HTML5 & CSS3", "Dynamic Scroll Animations", "Responsive Interfaces", "Web Graphics Optimization"],
@@ -683,7 +689,7 @@ function openSanchitModal() {
       </div>
       <div class="modal-header-info">
         <span class="modal-role-badge">${data.role}</span>
-        <h2>${data.name}</h2>
+        <h2 id="teamModalName">${data.name}</h2>
         <div class="modal-contact-row">
           <span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -762,11 +768,46 @@ function openSanchitModal() {
     </div>
   `;
 
-  if (teamModal) {
-    teamModal.classList.add('active');
-    teamModal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
+  showTeamModal();
+}
+
+// Move focus into the dialog, and remember the button so focus can return to it on close
+let teamModalOpener = null;
+
+function showTeamModal() {
+  if (!teamModal) return;
+  teamModalOpener = document.activeElement;
+  teamModal.classList.add('active');
+  teamModal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  const dialog = teamModal.querySelector('[role="dialog"]');
+  dialog.scrollTop = 0;
+  // The modal fades in from visibility:hidden, and hidden elements cannot take focus yet
+  const focusDialog = () => {
+    if (!teamModal.classList.contains('active')) return;
+    dialog.focus({ preventScroll: true });
+    if (document.activeElement !== dialog) requestAnimationFrame(focusDialog);
+  };
+  focusDialog();
+}
+
+// Keep Tab inside the open dialog
+if (teamModal) {
+  teamModal.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const dialog = teamModal.querySelector('[role="dialog"]');
+    const items = dialog.querySelectorAll('a[href], button:not([disabled])');
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || active === dialog)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
 }
 
 function closeTeamModal() {
@@ -774,6 +815,8 @@ function closeTeamModal() {
     teamModal.classList.remove('active');
     teamModal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    if (teamModalOpener) teamModalOpener.focus({ preventScroll: true });
+    teamModalOpener = null;
   }
 }
 
@@ -791,7 +834,7 @@ const meetProfileData = {
   phone: "+91 9824999054",
   email: "haneypavagadhi1234@gmail.com",
   portfolioUrl: "https://meet-pavagadhi.vercel.app/",
-  avatarUrl: "images/meet-pavagadhi.jpg",
+  avatarUrl: "images/meet-pavagadhi.webp",
   summary: "Hi, I'm Meet — a developer and designer specializing in 3D animation, game development, web design, and graphic design. With expertise in Blender, Maya, and Adobe Creative Suite, I create engaging visuals, interactive experiences, and high-performance digital products. Passionate about turning ideas into impactful results through creativity, technical precision, and attention to detail.",
   skillsDesign: ["Web Design", "Design Thinking", "Wireframe Creation", "3D Animation (Blender, Maya, 3ds Max, Cinema 4D)", "Graphic Design (Photoshop, Illustrator)", "Video Editing (Premiere Pro, After Effects)"],
   skillsTech: ["Front End Coding (HTML, CSS, JS)", "React & Angular", "Unity & Unreal Engine", "API Integration & WebSockets", "Responsive UX/UI Architecture"],
@@ -859,7 +902,7 @@ function openMeetModal() {
       </div>
       <div class="modal-header-info">
         <span class="modal-role-badge">${data.role}</span>
-        <h2>${data.name}</h2>
+        <h2 id="teamModalName">${data.name}</h2>
         <div class="modal-contact-row">
           <span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -930,11 +973,7 @@ function openMeetModal() {
     </div>
   `;
 
-  if (teamModal) {
-    teamModal.classList.add('active');
-    teamModal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
+  showTeamModal();
 }
 
 if (sanchitBioBtn) {
@@ -1326,7 +1365,8 @@ if (globalCanvas) {
    Packed wireframes, glass code cubes, floating symbols, node connections
    ========================================================================== */
 const bg3dCanvas = document.getElementById('bg3dCanvas');
-if (bg3dCanvas && window.THREE) {
+function initBg3dScene() {
+  if (!bg3dCanvas || !window.THREE) return;
   const isMobile3D = window.innerWidth < 768 || isTouchDevice;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -2435,6 +2475,23 @@ if (bg3dCanvas && window.THREE) {
   });
 }
 
+// three.js is about 600 KB and only draws the background, so fetch it after the page has loaded
+if (bg3dCanvas) {
+  const loadThree = () => {
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    script.integrity = 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu';
+    script.crossOrigin = 'anonymous';
+    script.onload = initBg3dScene;
+    document.head.appendChild(script);
+  };
+  const scheduleThree = () => ('requestIdleCallback' in window
+    ? requestIdleCallback(loadThree, { timeout: 1500 })
+    : setTimeout(loadThree, 200));
+  if (document.readyState === 'complete') scheduleThree();
+  else window.addEventListener('load', scheduleThree, { once: true });
+}
+
 /* ==========================================================================
    FAQ SMOOTH ACCORDION TOGGLE
    ========================================================================== */
@@ -2444,6 +2501,7 @@ if (bg3dCanvas && window.THREE) {
 
   faqItems.forEach(item => {
     const trigger = item.querySelector('.faq-summary');
+    trigger?.setAttribute('aria-expanded', String(item.classList.contains('is-open')));
     if (!trigger) return;
 
     trigger.addEventListener('click', () => toggleFaqItem(item, faqItems));
@@ -2457,6 +2515,9 @@ if (bg3dCanvas && window.THREE) {
 
   function toggleFaqItem(clickedItem, allItems) {
     const isOpen = clickedItem.classList.contains('is-open');
+    allItems.forEach((item) => {
+      item.querySelector('.faq-summary')?.setAttribute('aria-expanded', String(item === clickedItem && !isOpen));
+    });
 
     // Close all other items smoothly
     allItems.forEach(otherItem => {

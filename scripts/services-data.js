@@ -312,8 +312,8 @@ const services = [
       { step: 'Handover', time: 'Final', text: 'Source files, exports and a brand guide ready to use.' }
     ],
     work: [
-      { title: 'AURORA DRIVE Brand & UI', tag: 'Brand identity & UI', img: '/images/aurora-drive-brand-system.jpg', href: '/work/#branding-design', external: false },
-      { title: 'FAST & WILD Sneaker Ad', tag: '3D product ad', img: '/images/sneaker-commercial-ad.jpg', href: '/work/#branding-design', external: false },
+      { title: 'AURORA DRIVE Brand & UI', tag: 'Brand identity & UI', img: '/images/aurora-drive-brand-system.webp', href: '/work/#branding-design', external: false },
+      { title: 'FAST & WILD Sneaker Ad', tag: '3D product ad', img: '/images/sneaker-commercial-ad.webp', href: '/work/#branding-design', external: false },
       { title: 'Allo Jute Bag A+ Creative', tag: 'Marketplace creative', img: '/images/allo-jute-bag-infographic.jpg', href: '/work/#branding-design', external: false }
     ],
     workLink: '/work/#branding-design',

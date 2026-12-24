@@ -2748,7 +2748,7 @@ body.light-theme .service-card p {
 
 /* Outlined Large Typography (Row 1) */
 .marquee-stroke span {
-  font-family: 'Montserrat', 'Outfit', sans-serif;
+  font-family: 'Outfit', sans-serif;
   font-size: clamp(3.2rem, 5.5vw, 5rem);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -6391,4 +6391,26 @@ body:not(.light-theme) .form-group textarea:focus {
   .nxa-intro-text { order: 2; }
   .nxa-world { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
   .nxa-map-card { order: 2; }
+}
+
+/* ==========================================================================
+   KEYBOARD FOCUS (shown for keyboard users only, not on mouse clicks)
+   ========================================================================== */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 3px;
+}
+
+body.light-theme a:focus-visible,
+body.light-theme button:focus-visible,
+body.light-theme summary:focus-visible,
+body.light-theme [role="button"]:focus-visible {
+  outline-color: #1d4ed8;
+}
+
+.team-modal-container:focus {
+  outline: none;
 }
