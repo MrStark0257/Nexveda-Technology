@@ -101,9 +101,9 @@ const TEMPLATES = [
     ],
     pages: ['Home', 'Portfolio', 'Project Detail', 'About', 'Contact'],
     responsive: true,
-    status: 'available',
+    status: 'coming-soon',
     popular: false,
-    isNew: true,
+    isNew: false,
     dateAdded: '2026-11-20'
   },
   {
@@ -135,8 +135,8 @@ const TEMPLATES = [
     ],
     pages: ['Home', 'About', 'Services', 'Service Detail', 'Case Studies', 'Team', 'Blog', 'Contact'],
     responsive: true,
-    status: 'available',
-    popular: true,
+    status: 'coming-soon',
+    popular: false,
     isNew: false,
     dateAdded: '2026-09-05'
   },
@@ -169,9 +169,9 @@ const TEMPLATES = [
     ],
     pages: ['Landing Page', 'Thank You Page'],
     responsive: true,
-    status: 'available',
+    status: 'coming-soon',
     popular: false,
-    isNew: true,
+    isNew: false,
     dateAdded: '2026-11-18'
   },
   {
@@ -203,8 +203,8 @@ const TEMPLATES = [
     ],
     pages: ['Home', 'Work', 'Case Study', 'Services', 'About', 'Contact', 'Blog'],
     responsive: true,
-    status: 'available',
-    popular: true,
+    status: 'coming-soon',
+    popular: false,
     isNew: false,
     dateAdded: '2026-08-20'
   },
@@ -237,7 +237,7 @@ const TEMPLATES = [
     ],
     pages: ['Home', 'Shop', 'Product Detail', 'Cart', 'Checkout', 'Order Confirmation', 'About', 'Contact'],
     responsive: true,
-    status: 'available',
+    status: 'coming-soon',
     popular: false,
     isNew: false,
     dateAdded: '2026-07-10'
