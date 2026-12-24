@@ -189,7 +189,7 @@
                 ${
                   isComingSoon
                     ? `<a href="${detailsUrl}" class="tpl-buy-btn" style="background:rgba(100,116,139,0.25);box-shadow:none;">Notify Me</a>`
-                    : `<a href="${buyUrl}" class="tpl-buy-btn">Buy Template →</a>`
+                    : `<a href="${buyUrl}" class="tpl-buy-btn">Enquire →</a>`
                 }
               </div>
             </div>

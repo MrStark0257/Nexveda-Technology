@@ -1,7 +1,7 @@
 /**
- * Nexveda Technology — Template Checkout / Purchase Inquiry Controller
- * Ready for Razorpay or Stripe integration. Currently routes purchase requests
- * through the backend /api/contact endpoint without fake payment processing.
+ * Nexveda Technology — Template Enquiry Controller
+ * Sends template enquiries through the backend /api/contact endpoint.
+ * No online payment is taken on this page.
  */
 
 (function () {
@@ -48,7 +48,7 @@
       return;
     }
 
-    document.title = `Purchase ${tpl.name} — Nexveda Technology`;
+    document.title = `Enquire about ${tpl.name} — Nexveda Technology`;
     const catLabel = (typeof TEMPLATE_CATEGORIES !== 'undefined' && TEMPLATE_CATEGORIES[tpl.category]?.label) || tpl.category;
     const detailsUrl = `/templates/details.html?slug=${encodeURIComponent(tpl.slug)}`;
     const previewUrl = `/templates/preview.html?slug=${encodeURIComponent(tpl.slug)}`;
@@ -61,12 +61,12 @@
         <span>/</span>
         <a href="${detailsUrl}">${escapeHtml(tpl.name)}</a>
         <span>/</span>
-        <span>Checkout</span>
+        <span>Enquiry</span>
       </nav>
 
       <div class="tpl-checkout-grid">
         <div class="tpl-checkout-summary">
-          <h2>Order Summary</h2>
+          <h2>Your Template</h2>
 
           <div class="tpl-checkout-item">
             <img src="${escapeHtml(tpl.thumbnail)}" alt="${escapeHtml(tpl.name)}" />
@@ -94,23 +94,16 @@
             <span style="color:#10b981;">Included</span>
           </div>
           <div class="tpl-checkout-price-row total">
-            <span>Total</span>
+            <span>Price</span>
             <span>${formatINR(tpl.price)} ($${Number(tpl.priceUSD || 0)} USD)</span>
-          </div>
-
-          <div class="tpl-payment-methods">
-            <span class="tpl-pay-badge">UPI / Razorpay Ready</span>
-            <span class="tpl-pay-badge">Stripe / International Cards</span>
-            <span class="tpl-pay-badge">Bank Transfer</span>
           </div>
         </div>
 
         <div class="tpl-checkout-form-wrap">
           <form class="tpl-checkout-form" id="tplCheckoutForm" novalidate>
-            <h2>Request Purchase &amp; Delivery</h2>
+            <h2>Ask About This Template</h2>
             <p>
-              Online instant payment gateway (Razorpay / Stripe) is being finalized.
-              Submit your details below and our team will send your invoice, payment link, and source files directly to your email.
+              Send us your details and what you need. We’ll reply by email with the next steps. You don’t pay anything on this page.
             </p>
 
             <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
@@ -124,7 +117,7 @@
             </div>
 
             <div class="tpl-form-group">
-              <label for="tplBuyerEmail">Email Address (for file delivery) *</label>
+              <label for="tplBuyerEmail">Email Address *</label>
               <input type="email" id="tplBuyerEmail" name="email" required maxlength="254" placeholder="you@company.com" />
             </div>
 
@@ -135,11 +128,11 @@
 
             <div class="tpl-form-group">
               <label for="tplBuyerNotes">Notes / Customization Request (Optional)</label>
-              <textarea id="tplBuyerNotes" name="notes" maxlength="2000" placeholder="Preferred payment method (UPI / Card / Wire) or any customization requirements..."></textarea>
+              <textarea id="tplBuyerNotes" name="notes" maxlength="2000" placeholder="Tell us about your business and any changes you’d like..."></textarea>
             </div>
 
             <button type="submit" class="tpl-checkout-submit" id="tplCheckoutSubmit">
-              Request Purchase Link →
+              Send Enquiry →
             </button>
 
             <p class="form-message" id="tplCheckoutMsg" aria-live="polite" style="margin-top:1rem;"></p>
@@ -188,11 +181,11 @@
         const originalText = submitBtn ? submitBtn.textContent : '';
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.textContent = 'Submitting Request...';
+          submitBtn.textContent = 'Sending...';
         }
 
         const composedMessage = [
-          `Template Purchase Inquiry: ${tpl.name} (${tpl.id})`,
+          `Template Enquiry: ${tpl.name} (${tpl.id})`,
           `Price: ${formatINR(tpl.price)} / $${Number(tpl.priceUSD || 0)} USD`,
           notes ? `Notes: ${notes}` : ''
         ]
@@ -218,7 +211,7 @@
           }
 
           if (msgEl) {
-            msgEl.textContent = 'Purchase inquiry received! We will email you the payment link and template delivery details shortly.';
+            msgEl.textContent = 'Thanks, we’ve got your enquiry. We’ll reply by email soon.';
             msgEl.classList.add('success');
           }
           form.reset();

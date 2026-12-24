@@ -104,7 +104,7 @@
             ${
               isComingSoon
                 ? `<a href="/#contact" class="tpl-details-buy">Request Early Access →</a>`
-                : `<a href="${buyUrl}" class="tpl-details-buy">Buy Template →</a>`
+                : `<a href="${buyUrl}" class="tpl-details-buy">Enquire About This Template →</a>`
             }
             <a href="${previewUrl}" class="tpl-details-preview">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -137,7 +137,7 @@
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
               <strong>Status:</strong>
-              <span>${isComingSoon ? 'Coming Soon' : 'Available for Instant Delivery'}</span>
+              <span>${isComingSoon ? 'Coming Soon' : 'Available'}</span>
             </div>
           </div>
         </div>
