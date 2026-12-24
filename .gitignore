@@ -3,3 +3,7 @@ node_modules/
 *.log
 data/*.db
 *.db
+
+# Clean template code that is sold. Never commit: this repository is public.
+template-source/
+scripts/velocityx/

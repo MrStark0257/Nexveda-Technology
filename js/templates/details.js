@@ -104,7 +104,7 @@
             ${
               isComingSoon
                 ? `<a href="/#contact" class="tpl-details-buy">Request Early Access →</a>`
-                : `<a href="${buyUrl}" class="tpl-details-buy">Enquire About This Template →</a>`
+                : `<a href="${buyUrl}" class="tpl-details-buy">Enquire Now →</a>`
             }
             <a href="${previewUrl}" class="tpl-details-preview">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

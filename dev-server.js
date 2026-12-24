@@ -423,6 +423,21 @@ app.use('/css', express.static(path.join(__dirname, 'css'), staticOpts));
 app.use('/js', express.static(path.join(__dirname, 'js'), staticOpts));
 app.use('/legal', express.static(path.join(__dirname, 'legal'), staticOpts));
 app.use('/templates', express.static(path.join(__dirname, 'templates'), staticOpts));
+
+// Template demos: only our own preview page may frame them, and search engines should skip them
+app.use(
+  '/demos',
+  (_req, res, next) => {
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader(
+      'Content-Security-Policy',
+      String(res.getHeader('Content-Security-Policy')).replace("frame-ancestors 'none'", "frame-ancestors 'self'")
+    );
+    res.setHeader('X-Robots-Tag', 'noindex');
+    next();
+  },
+  express.static(path.join(__dirname, 'demos'), { ...staticOpts, index: 'index.html' })
+);
 app.use('/images', express.static(path.join(__dirname, 'images'), staticOpts));
 app.use('/assets', express.static(path.join(__dirname, 'assets'), staticOpts));
 

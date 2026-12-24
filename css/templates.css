@@ -1460,3 +1460,41 @@ body.light-theme .tpl-pay-badge {
     height: 140px;
   }
 }
+
+/* Preview page: the toolbar takes its own space, so it can never cover the demo */
+.tpl-preview-page { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; }
+.tpl-preview-page .tpl-preview-toolbar { position: relative; flex: none; }
+.tpl-preview-page .tpl-preview-container { flex: 1; align-items: stretch; min-height: 0; padding: 0.6rem; }
+.tpl-preview-page .tpl-preview-frame-wrap { height: 100%; }
+
+@media (max-width: 768px) {
+  /* A phone already is the mobile view, so the size switcher is not needed */
+  .tpl-preview-page .tpl-preview-info { display: none; }
+  .tpl-preview-page .tpl-preview-toolbar { flex-wrap: nowrap; gap: 0.5rem; padding: 0.55rem 0.75rem; }
+  .tpl-preview-page .tpl-preview-actions { width: auto; }
+  .tpl-preview-page .tpl-preview-back,
+  .tpl-preview-page .tpl-preview-newtab,
+  .tpl-preview-page .tpl-preview-buybtn { min-height: 42px; }
+  .tpl-preview-page .tpl-preview-container { padding: 0; }
+  .tpl-preview-page .tpl-preview-frame-wrap,
+  .tpl-preview-page .tpl-preview-frame-wrap iframe { width: 100%; border-radius: 0; }
+}
+
+/* Touch screens have no hover, so keep the card buttons visible */
+@media (hover: none), (max-width: 768px) {
+  .tpl-card-overlay { opacity: 1; padding: 1rem; }
+  .tpl-overlay-btn { min-height: 42px; }
+}
+.tpl-card:focus-within .tpl-card-overlay { opacity: 1; }
+
+/* Breadcrumb: wrap between items, not inside a template name */
+.tpl-details-breadcrumb { flex-wrap: wrap; row-gap: 0.2rem; }
+.tpl-details-breadcrumb > * { white-space: nowrap; }
+
+/* Category buttons: stay inside the screen on phones so the row can be swiped */
+@media (max-width: 768px) {
+  .tpl-controls { align-items: stretch; }
+  .tpl-controls > * { min-width: 0; max-width: 100%; }
+  .tpl-category-filters { width: 100%; justify-content: flex-start; }
+  .tpl-cat-btn { flex: none; min-height: 42px; }
+}

@@ -6,7 +6,8 @@
   "scripts": {
     "build": "echo 'Build complete'",
     "start": "node server.js",
-    "build:services": "node scripts/build-services.js"
+    "build:services": "node scripts/build-services.js",
+    "build:velocityx": "node scripts/velocityx/build.js && node scripts/velocityx/protect.js"
   },
   "dependencies": {
     "cors": "^2.8.6",
