@@ -300,6 +300,15 @@ app.use((req, res, next) => {
   next();
 });
 
+// One address for the site: www goes to the main domain, keeping the page and query
+app.use((req, res, next) => {
+  const isPage = req.method === 'GET' || req.method === 'HEAD';
+  if (isPage && /^www\.nexvedatechnology\.com(:\d+)?$/i.test(req.headers.host || '')) {
+    return res.redirect(301, `https://nexvedatechnology.com${req.originalUrl}`);
+  }
+  return next();
+});
+
 // Strict Path Guard: block path traversal, dotfiles, backend code, and database files
 const BLOCKED_EXACT_PATHS = new Set([
   '/dev-server.js',
