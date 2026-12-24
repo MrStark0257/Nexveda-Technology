@@ -1498,3 +1498,7 @@ body.light-theme .tpl-pay-badge {
   .tpl-category-filters { width: 100%; justify-content: flex-start; }
   .tpl-cat-btn { flex: none; min-height: 42px; }
 }
+
+/* Coming soon page: one message, centred between the header and footer */
+.tpl-soon { display: grid; min-height: 80vh; }
+.tpl-soon .tpl-hero { display: grid; align-items: center; }

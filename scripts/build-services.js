@@ -181,7 +181,7 @@ ${s.workLink ? `
                 <h3>${esc(templatesStrip.name)}</h3>
                 <p>${esc(templatesStrip.text)}</p>
               </div>
-              <a href="${templatesStrip.href}" class="svx-link">Browse templates ${icon('arrow', 16)}</a>
+              <a href="${templatesStrip.href}" class="svx-link">Coming soon ${icon('arrow', 16)}</a>
             </article>
           </div>
         </div>

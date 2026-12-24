@@ -397,6 +397,18 @@ app.get('/services/:slug', (req, res, next) => {
   return res.sendFile(path.join(__dirname, 'services', req.params.slug, 'index.html'));
 });
 
+// The template store and its demos are hidden until launch: visitors get the coming soon page.
+// To work on the store on your own computer, run: npm run store
+const SHOW_TEMPLATES = process.argv.includes('--templates');
+if (!SHOW_TEMPLATES) {
+  app.get(['/templates', '/templates/', '/templates.html'], (_req, res) => {
+    res.sendFile(path.join(__dirname, 'templates', 'coming-soon.html'));
+  });
+  app.use(['/templates', '/demos', '/template-preview.html', '/template-details.html', '/template-checkout.html'], (_req, res) => {
+    res.redirect(302, '/templates/');
+  });
+}
+
 app.get(['/templates', '/templates/', '/templates.html'], (_req, res) => {
   res.sendFile(path.join(__dirname, 'templates', 'index.html'));
 });

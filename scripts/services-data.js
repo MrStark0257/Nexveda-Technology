@@ -401,7 +401,7 @@ const care = {
 
 const templatesStrip = {
   name: 'Ready-made Templates',
-  text: 'Short on time or budget? Pick one of our templates and we’ll set it up with your content and colours.',
+  text: 'Short on time or budget? Our ready-made templates are coming soon. We’ll set one up with your content and colours.',
   href: '/templates/'
 };
 
