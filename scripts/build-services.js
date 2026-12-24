@@ -309,6 +309,7 @@ function servicePage(s) {
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script src="../../js/gh-redirect.js" async></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${esc(s.seoTitle)}</title>
     <meta name="description" content="${esc(s.seoDescription)}" />
@@ -335,7 +336,7 @@ function servicePage(s) {
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/styles.css?v=17" />
+    <link rel="stylesheet" href="/css/styles.css?v=18" />
     <link rel="stylesheet" href="/css/work.css?v=7" />
     <link rel="stylesheet" href="/css/services.css?v=${CSS_VERSION}" />
     <script type="application/ld+json">${jsonLd(s)}</script>
@@ -554,7 +555,7 @@ ${FOOTER}
     <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">↑</button>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-    <script src="/js/work.js?v=6" defer></script>
+    <script src="/js/work.js?v=9" defer></script>
   </body>
 </html>
 `;
