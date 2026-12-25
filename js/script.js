@@ -1,3 +1,9 @@
+// Activate deferred Google Fonts stylesheet without render-blocking
+const googleFontsLink = document.getElementById('googleFontsLink');
+if (googleFontsLink) {
+  googleFontsLink.media = 'all';
+}
+
 /* ==========================================================================
    NATIVE SCROLLING
    Native browser scrolling (no scroll-hijacking library): the 3D background
@@ -247,7 +253,7 @@ if (heroCanvas) {
     animFrameId = requestAnimationFrame(renderBeams);
   }
 
-  // IntersectionObserver to pause canvas animation when off-screen
+  // IntersectionObserver to pause canvas animation when off-screen (deferred past initial paint)
   const canvasObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       isHeroVisible = entry.isIntersecting;
@@ -256,7 +262,13 @@ if (heroCanvas) {
       }
     });
   }, { threshold: 0.05 });
-  canvasObserver.observe(heroCanvas);
+
+  const startHeroCanvas = () => canvasObserver.observe(heroCanvas);
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(startHeroCanvas, { timeout: isMobileScreen ? 700 : 300 });
+  } else {
+    setTimeout(startHeroCanvas, isMobileScreen ? 450 : 150);
+  }
 }
 
 /* Nav scroll state with requestAnimationFrame throttling */
@@ -1349,39 +1361,45 @@ if (globalCanvas) {
     }
 
     const startConstellation = () => {
-    if (!gAnimId && !document.hidden) {
+    if (!isMobileScreen && !gAnimId && !document.hidden) {
       gAnimId = requestAnimationFrame(animateGlobalConstellation);
     }
   };
-  if ('requestIdleCallback' in window) {
-    requestIdleCallback(startConstellation, { timeout: 600 });
-  } else {
-    setTimeout(startConstellation, 300);
+  if (!isMobileScreen) {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(startConstellation, { timeout: 800 });
+    } else {
+      setTimeout(startConstellation, 350);
+    }
   }
   }
 
   const startConstellation = () => {
-    if (!gAnimId && !document.hidden) {
+    if (!isMobileScreen && !gAnimId && !document.hidden) {
       gAnimId = requestAnimationFrame(animateGlobalConstellation);
     }
   };
-  if ('requestIdleCallback' in window) {
-    requestIdleCallback(startConstellation, { timeout: 600 });
-  } else {
-    setTimeout(startConstellation, 300);
+  if (!isMobileScreen) {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(startConstellation, { timeout: 800 });
+    } else {
+      setTimeout(startConstellation, 350);
+    }
   }
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !gAnimId) {
       const startConstellation = () => {
-    if (!gAnimId && !document.hidden) {
+    if (!isMobileScreen && !gAnimId && !document.hidden) {
       gAnimId = requestAnimationFrame(animateGlobalConstellation);
     }
   };
-  if ('requestIdleCallback' in window) {
-    requestIdleCallback(startConstellation, { timeout: 600 });
-  } else {
-    setTimeout(startConstellation, 300);
+  if (!isMobileScreen) {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(startConstellation, { timeout: 800 });
+    } else {
+      setTimeout(startConstellation, 350);
+    }
   }
     }
   });
