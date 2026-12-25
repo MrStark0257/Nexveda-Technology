@@ -6,6 +6,7 @@ process.on('unhandledRejection', (reason) => {
 });
 
 const express = require('express');
+const compression = require('compression');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
@@ -37,6 +38,9 @@ const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KE
 
 // Hide framework fingerprint
 app.disable('x-powered-by');
+
+// Compress all text responses (HTML, CSS, JS, JSON, XML, SVG)
+app.use(compression({ threshold: 1024 }));
 
 // Enable trust proxy only when explicitly behind a reverse proxy (e.g. Cloudflare / Nginx)
 if (process.env.TRUST_PROXY === 'true') {
@@ -436,10 +440,11 @@ app.get('/template-checkout.html', (_req, res) => {
 
 app.get(Array.from(PUBLIC_STATIC_FILES), (req, res) => {
   const safeRelative = req.path.replace(/^\/+/, '');
-  res.sendFile(path.join(__dirname, safeRelative));
+  const maxAge = /\.(ico|webmanifest)$/i.test(safeRelative) ? '1d' : '1h';
+  res.sendFile(path.join(__dirname, safeRelative), { maxAge });
 });
 
-const staticOpts = { dotfiles: 'deny', index: false, maxAge: '1h' };
+const staticOpts = { dotfiles: 'deny', index: false, maxAge: '30d' };
 app.use('/css', express.static(path.join(__dirname, 'css'), staticOpts));
 app.use('/js', express.static(path.join(__dirname, 'js'), staticOpts));
 app.use('/legal', express.static(path.join(__dirname, 'legal'), staticOpts));

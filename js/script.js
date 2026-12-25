@@ -1253,8 +1253,8 @@ if (globalCanvas) {
   // Create Constellation Nodes scaled for mobile vs desktop
   const isMobileScreen = window.innerWidth < 768;
   const nodeCount = isMobileScreen 
-    ? 22 
-    : Math.min(Math.floor((window.innerWidth * window.innerHeight) / 18000), 75);
+    ? 18 
+    : Math.min(Math.floor((window.innerWidth * window.innerHeight) / 26000), 45);
   const nodes = [];
 
   const blueShades = [
@@ -1348,14 +1348,41 @@ if (globalCanvas) {
       }
     }
 
-    gAnimId = requestAnimationFrame(animateGlobalConstellation);
+    const startConstellation = () => {
+    if (!gAnimId && !document.hidden) {
+      gAnimId = requestAnimationFrame(animateGlobalConstellation);
+    }
+  };
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(startConstellation, { timeout: 600 });
+  } else {
+    setTimeout(startConstellation, 300);
+  }
   }
 
-  gAnimId = requestAnimationFrame(animateGlobalConstellation);
+  const startConstellation = () => {
+    if (!gAnimId && !document.hidden) {
+      gAnimId = requestAnimationFrame(animateGlobalConstellation);
+    }
+  };
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(startConstellation, { timeout: 600 });
+  } else {
+    setTimeout(startConstellation, 300);
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !gAnimId) {
+      const startConstellation = () => {
+    if (!gAnimId && !document.hidden) {
       gAnimId = requestAnimationFrame(animateGlobalConstellation);
+    }
+  };
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(startConstellation, { timeout: 600 });
+  } else {
+    setTimeout(startConstellation, 300);
+  }
     }
   });
 }
